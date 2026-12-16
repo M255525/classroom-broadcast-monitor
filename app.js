@@ -85,7 +85,7 @@ var WARN_HTML = '<h2>⚠ 使用警語</h2><ul>' +
   '<li>學生端右下角會一直顯示「畫面分享中」，請勿修改程式把它隱藏，用來暗中監看。</li>' +
   '<li>畫面在區域網路內以<b>未加密</b>方式傳送，只適合在信任的內部網路使用，不要用在公共 Wi-Fi 或開放到網際網路。</li>' +
   '<li>本軟體以 MIT 授權免費提供，「現況提供、不負任何保證」；因使用造成的資料遺失、設備或法律問題，作者不負責任。</li>' +
-  '<li>exe 沒有付費的數位簽章，Windows 可能跳出警告；請只從本頁或官方 GitHub 下載，不要使用來路不明的版本。</li>' +
+  '<li>程式沒有付費的數位簽章，Windows 或防毒軟體可能跳出警告、甚至誤判隔離；請只從本頁或官方 GitHub 下載，不要使用來路不明的版本。</li>' +
   '<li>本頁的啟動檔產生器設定只存在這台裝置的瀏覽器，不會上傳；範例的 IP 與電腦名稱是虛構的。</li>' +
   '<li>本工具為非官方工具，與 Microsoft Windows、Python Software Foundation、GitHub 等無隸屬或合作關係；這些名稱為其所有者的商標。</li></ul>';
 function showWarn(){ openModal(WARN_HTML + '<div class="vstack"><button class="btn" data-act="close">我知道了</button></div>'); }
@@ -144,7 +144,7 @@ document.addEventListener('click', function(ev){
   var ds = el.dataset;
   if(ds.act){ if(el.tagName === 'A') ev.preventDefault(); if(ACT[ds.act]) ACT[ds.act](); return; }
   if(ds.fontsize){ lsSet('fsize', ds.fontsize); applyView(); openSettings(); return; }
-  if(ds.dl != null){ var f = files()[+ds.dl]; if(f){ download(f.file, batFor(f.name), 'text/plain'); toast('已下載 ' + f.file + '，放在學生端 exe 旁邊雙擊'); } return; }
+  if(ds.dl != null){ var f = files()[+ds.dl]; if(f){ download(f.file, batFor(f.name), 'text/plain'); toast('已下載 ' + f.file + '，放進學生端資料夾（和 ClassroomStudent.exe 同一層）後雙擊'); } return; }
 });
 document.addEventListener('input', function(ev){ var k = ev.target.dataset.g; if(!k) return; G[k] = ev.target.value; G = norm(G); save(); refreshGen(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('modal').classList.contains('show')) closeModal(); });

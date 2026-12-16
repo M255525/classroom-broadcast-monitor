@@ -5,7 +5,7 @@
 ## 結構
 - `app/`：桌面程式。`common.py`（`APP_NAME`、`VERSION`、協定、截圖 `grab_jpeg`）、`ui_common.py`（關於、警語、設定檔 `%APPDATA%\ClassroomBroadcastMonitor\settings.json` 的 `warnSeen_teacher/student`）、`teacher.py`、`student.py`、`icon.ico`。
 - 網站：`index.html`（CSS）＋`app.js`＋`manual.html`（改 `tools/manual_body.html` 後跑 `python tools/build_manual.py`，創作者區塊快取在 `tools/creator_block.html`）＋PWA（`manifest.json`、`service-worker.js`、`icons/`，`tools/make_icons.py` 自繪，同時產生 `app/icon.ico`）。
-- `.github/workflows/pages.yml`：push master 部署網站（`upload-pages-artifact@v4`）。`build-exe.yml`：Actions 頁 Run workflow（勾「建立 Release」，版本讀 `common.py` 的 `VERSION`）或推 `v*` 標籤 → windows-latest 用 PyInstaller 打包 `ClassroomTeacher.exe`、`ClassroomStudent.exe` 並建立 Release。Claude session 的 proxy 擋推標籤（403），所以發布一律用 Run workflow。
+- `.github/workflows/pages.yml`：push master 部署網站（`upload-pages-artifact@v4`）。`build-exe.yml`：Actions 頁 Run workflow（勾「建立 Release」，版本讀 `common.py` 的 `VERSION`）或推 `v*` 標籤 → windows-latest 用 PyInstaller **--onedir＋版本資訊（`tools/make_version_info.py`）** 打包成 `ClassroomTeacher.zip`、`ClassroomStudent.zip` 並建立 Release。v1.2.0 的 --onefile exe 在使用者 Windows 上被防毒誤判隔離（「Windows 無法存取指定的裝置、路徑或檔案」），v1.2.1 起改資料夾版，不要改回 onefile。Claude session 的 proxy 擋推標籤（403），所以發布一律用 Run workflow。
 
 ## 協定（`common.py`）
 - UDP 50001：教師端每 2 秒廣播 `BEACON`；學生端聽到就拿到 IP。TCP 50000：主連線，訊息格式 `!BI`（1 byte 種類＋4 byte 長度）＋內容。
@@ -30,7 +30,7 @@
 
 ## 網站（`app.js`）
 - localStorage 前綴 `cbm.`：`gen`（產生器 `{ip, names, mode}`）、`fold`、`fsize`、`warnSeen`、`marquee`、`ver`（最新 Release 快取）。
-- 下載按鈕指 `releases/latest/download/<exe>`；版本列查 GitHub API `releases/latest`（404＝尚未發布）。
+- 下載按鈕指 `releases/latest/download/ClassroomTeacher.zip`／`ClassroomStudent.zip`；版本列查 GitHub API `releases/latest`（404＝尚未發布）。
 - 啟動檔產生器：IP 驗證 IPv4；名稱只留 `\p{L}\p{N} _.-`（避免 .bat 被破壞）、去重、最多 60；.bat 用 CRLF、`chcp 65001`。範例 IP 192.168.1.10 為虛構。
 - 備份 JSON `{app:'classroom-broadcast-monitor', gen}`。測試掛鉤 `window._tool`。visitor-badge `m255525.classroombroadcastmonitor`（手冊 `.manual`）。
 - 標準配備：跑馬燈（每秒 150px、最短 6 秒）、⚙ 常用設定（資料／顯示／關於本工具）、首訪警語、手冊創作者、PWA、訪客數。

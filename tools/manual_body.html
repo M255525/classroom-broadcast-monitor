@@ -54,8 +54,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 <section>
 <h2>下載與第一次開啟</h2>
 <ol>
-<li>在<a href="index.html">下載頁</a>：老師那台下載 <code>ClassroomTeacher.exe</code>，其他每台下載 <code>ClassroomStudent.exe</code>。放桌面就可以，不用安裝。</li>
-<li>雙擊開啟。若 Windows 顯示<b>「Windows 已保護您的電腦」</b>，按「其他資訊」→「仍要執行」。這是因為程式沒有付費的數位簽章（像沒有貼「官方認證貼紙」），不是中毒。</li>
+<li>在<a href="index.html">下載頁</a>：老師那台下載 <code>ClassroomTeacher.zip</code>，其他每台下載 <code>ClassroomStudent.zip</code>。</li>
+<li><b>解壓縮</b>：在 zip 檔按右鍵 →「解壓縮全部」。解出來是一個資料夾，裡面有 exe 和一個 <code>_internal</code> 資料夾（程式需要的零件）。<span class="red">要整個資料夾一起放（例如放桌面），不能只把 exe 拿出來。</span></li>
+<li>打開資料夾，雙擊 <code>ClassroomTeacher.exe</code>（或 <code>ClassroomStudent.exe</code>）。若 Windows 顯示<b>「Windows 已保護您的電腦」</b>，按「其他資訊」→「仍要執行」。這是因為程式沒有付費的數位簽章（像沒有貼「官方認證貼紙」），不是中毒。</li>
 <li>Windows 防火牆會問要不要允許連線：<span class="red">請勾「私人網路」並按「允許存取」</span>。按錯了請看下面「常見問題」。</li>
 <li>第一次開啟會跳出使用警語，看完按「我知道了」。</li>
 </ol>
@@ -103,7 +104,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 <ol>
 <li>在教師端視窗上方按「📋 複製 IP」，到<a href="index.html#gen">下載頁的產生器</a>貼上。</li>
 <li>每台學生電腦的名稱一行一個（例如「第1排-左」），會顯示在老師的監看畫面上，比電腦名稱好認。名稱裡的特殊符號會自動去掉。</li>
-<li>按「⬇ 下載」取得 <code>學生端-第1排-左.bat</code>，放在那台電腦的 <code>ClassroomStudent.exe</code> 旁邊，以後雙擊這個 .bat 開啟即可。</li>
+<li>按「⬇ 下載」取得 <code>學生端-第1排-左.bat</code>，放進那台電腦的學生端資料夾（和 <code>ClassroomStudent.exe</code> 同一層），以後雙擊這個 .bat 開啟即可。</li>
 </ol>
 <p>按「📋 複製教室設定（Markdown）」可以把 IP 與電腦清單貼到 Obsidian 或課程筆記留底。產生器設定只存在這台瀏覽器，換電腦請用 ⚙ 下載備份。</p>
 </section>
@@ -137,6 +138,7 @@ python student.py --teacher 192.168.1.10 --name 第2台</pre>
 <h2>常見問題</h2>
 <ul>
 <li><b>學生端顯示「找不到教師端」</b>：(1) 確認教師端已開啟；(2) <b>教師端電腦</b>的防火牆有允許「私人網路」（掃描也需要）；(3) 到「設定 → 網路和網際網路 → 內容」把網路設為「私人」；(4) 兩邊 IP 前三段不同（不同網段）時，用啟動檔產生器指定 IP。</li>
+<li><b>出現「Windows 無法存取指定的裝置、路徑或檔案」</b>：多半是防毒軟體把程式誤判並隔離了（用 Python 打包的免費程式常遇到）。(1) 確認是從<b>解壓縮後的資料夾</b>裡開 exe，不是在 zip 裡直接點；(2) 開「Windows 安全性 → 病毒與威脅防護 → 保護歷程記錄」，找到被隔離的本程式，選「動作 → 允許在裝置上」，再重新解壓縮一次；(3) 學校或公司電腦由管理員控管時，請管理員把程式資料夾加入防毒例外。本程式開源，原始碼都在 GitHub 上可以檢查。</li>
 <li><b>防火牆當初按錯了</b>：開「控制台 → Windows Defender 防火牆 → 允許應用程式通過 Windows 防火牆」，找到 ClassroomTeacher／ClassroomStudent（或 Python），把「私人」打勾。</li>
 <li><b>廣播畫面有點卡</b>：多半是 Wi-Fi 頻寬不夠。改用有線網路，或在教師端把「廣播畫質」改成「省頻寬」。</li>
 <li><b>畫面大小怪怪的</b>：程式已處理 Windows 的「顯示縮放比例」，若仍異常請回報你的縮放設定。目前只擷取主螢幕。</li>

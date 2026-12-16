@@ -25,8 +25,11 @@
 
 | 用途 | 下載 |
 |---|---|
-| 老師那台 | [ClassroomTeacher.exe](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher.exe) |
-| 學生電腦 | [ClassroomStudent.exe](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent.exe) |
+| 老師那台 | [ClassroomTeacher.zip](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher.zip) |
+| 學生電腦 | [ClassroomStudent.zip](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent.zip) |
+
+下載後**解壓縮**，打開資料夾雙擊裡面的 exe（整個資料夾要一起放，不能只拿出 exe）。
+若出現「Windows 無法存取指定的裝置、路徑或檔案」，多半是防毒軟體誤判隔離：到「Windows 安全性 → 病毒與威脅防護 → 保護歷程記錄」選「允許在裝置上」。
 
 學生端不用輸入 IP：會自動等教師端廣播、試上次連過的教師端、再掃描同網段。
 
