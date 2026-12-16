@@ -20,13 +20,14 @@ from PIL import Image, ImageTk
 
 import ui_common
 from common import (VERSION, BEACON, TCP_PORT, UDP_PORT, T_BCAST_FRAME, T_BCAST_START,
-                    T_BCAST_STOP, T_CONFIG, T_HELLO, T_MSG, T_THUMB, enable_dpi_awareness,
+                    T_BCAST_STOP, T_CONFIG, T_HELLO, T_MSG, T_SHUTDOWN, T_THUMB, enable_dpi_awareness,
                     grab_jpeg, listen_beacon, local_ips, probe, recv_msg,
                     scan_subnets, send_msg)
 
 # 傳給老師的畫面：預設值，連上後由教師端依人數自動調整（T_CONFIG）
 DEFAULT_THUMB = {"interval": 1.0, "width": 1024, "quality": 50}
 ALLOW_ESC = True       # 廣播時學生可否按 Esc 暫時關閉全螢幕
+SHUTDOWN_DELAY = 3     # 老師關閉教師端後，學生端幾秒後跟著關閉（網路斷線不會關，會自動重連）
 
 
 class StudentApp:
@@ -127,6 +128,11 @@ class StudentApp:
                         self._apply_config(payload)
                     elif mtype == T_MSG:
                         self.ui_q.put(("msg", payload.decode("utf-8", "replace")))
+                    elif mtype == T_SHUTDOWN:      # 老師關閉教師端＝下課：停止分享並關閉學生端
+                        stop.set()
+                        sock.close()
+                        self.ui_q.put(("shutdown",))
+                        return
             except (OSError, ConnectionError):
                 pass
             stop.set()
@@ -180,6 +186,10 @@ class StudentApp:
                 self.set_broadcast(item[1])
             elif item[0] == "msg":
                 self.show_message(item[1])
+            elif item[0] == "shutdown":
+                self.set_broadcast(False)
+                self.status.config(text=f"■ 教師端已結束，學生端 {SHUTDOWN_DELAY} 秒後關閉", bg="#455a64")
+                self.root.after(SHUTDOWN_DELAY * 1000, self.root.destroy)
         if self.broadcasting:
             with self.frame_lock:
                 img, self.latest_frame = self.latest_frame, None

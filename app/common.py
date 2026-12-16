@@ -8,7 +8,7 @@ import time
 from PIL import Image
 
 APP_NAME = "教室廣播監看"
-VERSION = "1.2.2"          # 改版時記得同步改 index.html 的版本說明
+VERSION = "1.2.3"          # 改版時記得同步改 index.html 的版本說明
 
 TCP_PORT = 50000          # 主要連線用
 UDP_PORT = 50001          # 自動尋找教師端用（廣播信標）
@@ -23,6 +23,7 @@ T_BCAST_STOP = 5    # 教師 -> 學生：停止廣播
 T_MSG = 6           # 教師 -> 學生：文字訊息
 T_CONFIG = 7        # 教師 -> 學生：調整傳畫面的頻率與大小（JSON）
 T_PROBE = 8         # 學生 -> 教師：「你是教師端嗎？」；教師回 T_PROBE + BEACON 後關閉
+T_SHUTDOWN = 9      # 教師 -> 學生：老師關閉教師端（下課），學生端跟著關閉
 
 # ---- 依人數自動調整（20～40 台教室版） ----
 # 學生傳給老師的監看畫面：人越多，傳得越小、越慢，避免塞爆網路與老師電腦

@@ -27,6 +27,10 @@
 ## 教師端跑馬燈（v1.2.2）
 - `ui_common.MarqueeBar`：和網頁同一個 GAS 公告（POST `{serial:''}` → `marquee[]`），每 20 分鐘更新，每秒 90px、滑鼠移入暫停、不可關；`[文字](網址)` 只顯示文字、點擊開第一個連結。公告快取在設定檔 `marquee`（教室沒網路時用），沒公告就不顯示。背景執行緒只寫 `_pending`，由主執行緒 `_tick` 套用（Tk 不能跨執行緒）。測試 `tools/test_marquee.py`（8 項，需 Xvfb）。
 
+## 下課自動關閉（v1.2.3）
+- 教師端關閉視窗（`on_close`）→ `TeacherServer.shutdown()` 對每台送 `T_SHUTDOWN=9`（清掉待送畫面、最多等 1.5 秒送完）→ 學生端顯示「教師端已結束」，`SHUTDOWN_DELAY`=3 秒後 `root.destroy()`。
+- 只有收到 `T_SHUTDOWN` 才關；網路斷線、教師端當機（沒有通知）時學生端照舊自動重連，避免網路瞬斷全班被關。測試 `tools/test_shutdown.py`（開真的 student.py，7 項）。
+
 ## 原則
 - 學生端右下角「畫面分享中」與首次警語是刻意的透明設計，不可做隱藏模式。
 - 改版：改 `common.py` 的 `VERSION` → push → Actions「Build Windows exe」Run workflow。網站有改要把 `service-worker.js` 的 `CACHE_NAME` 尾數 +1。
@@ -43,5 +47,6 @@
 - `python tools/test_discovery.py`：本機 IP、網段清單、探詢、掃描、探詢不登記、沒打招呼的連線不登記（10 項）。
 - `python tools/test_load.py 40`：40 台模擬學生（`tools/fake_students.py` 畫假桌面）：人數規則、全連上、CONFIG、放大檢視、廣播張數與流量、訊息、半數離線、斷電逾時（17 項）。
 - `python tools/gui_demo.py 40 [截圖資料夾]`：開真的教師端視窗接 40 台模擬學生並截圖（Linux 用 Xvfb＋有 tkinter 的 python3.12）。
+- `python tools/test_shutdown.py`：老師關閉 → 學生端自動關閉；斷線 → 不關且重連（Xvfb＋python3.12）。
 - `python tools/test_marquee.py`：教師端跑馬燈（Xvfb＋python3.12）。
 - `python tools/e2e_site.py`：Playwright 測下載頁標準配備與產生器。

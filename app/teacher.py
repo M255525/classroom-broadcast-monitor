@@ -16,7 +16,7 @@ from PIL import Image, ImageTk
 import ui_common
 from common import (APP_NAME, VERSION, BEACON, TCP_PORT, UDP_PORT, BCAST_PRESETS,
                     FOCUS_PROFILE, T_BCAST_FRAME, T_BCAST_START, T_BCAST_STOP,
-                    T_CONFIG, T_HELLO, T_MSG, T_PROBE, T_THUMB, auto_bcast,
+                    T_CONFIG, T_HELLO, T_MSG, T_PROBE, T_SHUTDOWN, T_THUMB, auto_bcast,
                     enable_dpi_awareness, grab_jpeg, local_ip, local_ips, recv_msg,
                     send_msg, thumb_profile)
 
@@ -212,6 +212,18 @@ class TeacherServer:
         for c in self.client_list():
             c.push_ctrl(T_BCAST_START if on else T_BCAST_STOP)
 
+    def shutdown(self, wait=1.5):
+        """老師關閉教師端：通知每台學生端跟著關閉，最多等 wait 秒讓通知送出"""
+        clients = self.client_list()
+        for c in clients:
+            c._frame = None                 # 不再送廣播畫面，讓通知先到
+            c.push_ctrl(T_SHUTDOWN)
+        deadline = time.time() + wait
+        while time.time() < deadline and any(c.alive and not c._ctrl.empty() for c in clients):
+            time.sleep(0.05)
+        time.sleep(0.2)
+        return len(clients)
+
     def send_text(self, text):
         for c in self.client_list():
             c.push_ctrl(T_MSG, text.encode("utf-8"))
@@ -284,8 +296,16 @@ class TeacherApp:
         self.empty = tk.Label(self.grid, text="等待學生連線…\n請在學生電腦開啟學生端",
                               bg="#eceff4", fg="#777", font=("Microsoft JhengHei", 14), pady=60)
 
+        root.protocol("WM_DELETE_WINDOW", self.on_close)
         ui_common.first_run_warning(root, "teacher")
         self.refresh()
+
+    def on_close(self):
+        """關閉教師端＝下課：學生端會收到通知並自動關閉"""
+        self.status.config(text="正在通知學生端關閉…")
+        self.root.update_idletasks()
+        self.server.shutdown()
+        self.root.destroy()
 
     def copy_ip(self):
         self.root.clipboard_clear()
