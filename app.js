@@ -170,7 +170,10 @@ function initMarquee(){
 /* ---------- 啟動 ---------- */
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window._dp = e; });
 if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('service-worker.js').catch(function(){});
-applyView(); renderGen(); fetchVer(); initMarquee();
+// 從手冊或別處連到 #mac 時，自動展開 Mac 版區塊
+function openHashBox(){ var d = location.hash === '#mac' && $('mac'); if(d){ d.open = true; d.scrollIntoView(); } }
+window.addEventListener('hashchange', openHashBox);
+applyView(); renderGen(); fetchVer(); initMarquee(); openHashBox();
 if(!lsGet('warnSeen')){ lsSet('warnSeen', '1'); showWarn(); }
 window._tool = {files:files, batFor:batFor, get G(){ return G; }, validIp:validIp, cleanName:cleanName, mdNotes:mdNotes};
 })();

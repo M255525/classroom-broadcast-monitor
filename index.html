@@ -96,6 +96,14 @@ h1,h2,h3{margin:0;line-height:1.3}
 .pc b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.72rem;background:var(--note);border:1px solid var(--note-line);border-radius:1rem;padding:0 .5rem;font-weight:700;color:#7A5A00}
 .status{margin-top:.4rem;font-weight:700}
+details.macbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;min-height:2.4rem}
+details.macbox>summary::-webkit-details-marker{display:none}
+details.macbox>summary::after{content:'▸';margin-left:auto;color:var(--sub);transition:transform .2s}
+details.macbox[open]>summary::after{transform:rotate(90deg)}
+details.macbox .mt{font-size:1.15rem;font-weight:900;color:var(--main)}
+details.macbox .ms{font-size:.82rem;color:var(--sub)}
+details.macbox[open] .ms{display:none}
+details.macbox[open]>summary{margin-bottom:.3rem}
 .macgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.5rem 0}
 @media (max-width:600px){.macgrid{grid-template-columns:1fr}}
 .scroll{overflow-x:auto}
@@ -155,8 +163,8 @@ details.faq summary{cursor:pointer;font-weight:700}
     </div>
   </section>
 
-  <div class="card" id="mac">
-    <h3>🍎 Mac 版</h3>
+  <details class="card macbox" id="mac">
+    <summary><span class="mt">🍎 Mac 版下載</span><span class="ms">Apple 晶片／Intel・按此展開</span></summary>
     <p class="small">先確認晶片：點左上角的蘋果圖示 →「關於這台 Mac」，「晶片」寫 <b>Apple M1／M2／M3…</b> 選 Apple 晶片；「處理器」寫 <b>Intel</b> 選 Intel。</p>
     <div class="macgrid">
       <a class="btn" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher-mac-AppleSilicon.zip">教師端｜Apple 晶片</a>
@@ -174,7 +182,7 @@ details.faq summary{cursor:pointer;font-weight:700}
       </ol>
     </details>
     <p class="small">Mac 版與 Windows 版可以混用（例如老師用 Mac、學生用 Windows），只要在同一個網路。</p>
-  </div>
+  </details>
 
   <div class="note">
     <h3>💡 白話說明</h3>
