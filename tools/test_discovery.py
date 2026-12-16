@@ -4,7 +4,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(here, '..', 'app'))
 for m in ('tkinter', 'tkinter.simpledialog', 'tkinter.ttk'):
     sys.modules.setdefault(m, types.ModuleType(m))
-sys.modules['tkinter'].Tk = object
+sys.modules['tkinter'].Tk = sys.modules['tkinter'].Frame = object
 import PIL; sys.modules.setdefault('PIL.ImageTk', types.ModuleType('ImageTk')); PIL.ImageTk = sys.modules['PIL.ImageTk']
 import common, teacher
 teacher.grab_jpeg = lambda s, w, q: b'x'

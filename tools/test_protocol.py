@@ -1,7 +1,7 @@
 # 無畫面環境測試：假截圖＋假 tkinter，跑教師端伺服器與協定
 import os, sys, json, socket, time, types
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(here, '..', 'app'))
-tk = types.ModuleType('tkinter'); tk.Tk = object; sys.modules.setdefault('tkinter', tk)
+tk = types.ModuleType('tkinter'); tk.Tk = tk.Frame = object; sys.modules.setdefault('tkinter', tk)
 sys.modules.setdefault('tkinter.simpledialog', types.ModuleType('simpledialog'))
 sys.modules.setdefault('tkinter.ttk', types.ModuleType('ttk'))
 import PIL; sys.modules.setdefault('PIL.ImageTk', types.ModuleType('ImageTk')); PIL.ImageTk = sys.modules['PIL.ImageTk']

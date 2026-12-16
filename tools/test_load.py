@@ -10,7 +10,7 @@ sys.path.insert(0, here)
 import types  # noqa: E402
 for m in ("tkinter", "tkinter.simpledialog", "tkinter.ttk"):
     sys.modules.setdefault(m, types.ModuleType(m))
-sys.modules["tkinter"].Tk = object
+sys.modules["tkinter"].Tk = sys.modules["tkinter"].Frame = object
 import PIL  # noqa: E402
 sys.modules.setdefault("PIL.ImageTk", types.ModuleType("ImageTk"))
 PIL.ImageTk = sys.modules["PIL.ImageTk"]
