@@ -26,4 +26,5 @@ draw(192, .06).save(os.path.join(root, 'icons', 'icon-192.png'))
 draw(512, .06).save(os.path.join(root, 'icons', 'icon-512.png'))
 draw(512, .16).save(os.path.join(root, 'icons', 'icon-maskable-512.png'))
 draw(256, .04).save(os.path.join(root, 'app', 'icon.ico'), sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
+draw(1024, .08).save(os.path.join(root, 'app', 'icon.icns'))   # Mac app 圖示
 print('icons ok')

@@ -21,7 +21,7 @@ import mss
 from PIL import Image, ImageTk
 
 import ui_common
-from common import (VERSION, BEACON, TCP_PORT, UDP_PORT, T_BCAST_FRAME, T_BCAST_START,
+from common import (IS_MAC, UI_FONT, VERSION, BEACON, TCP_PORT, UDP_PORT, T_BCAST_FRAME, T_BCAST_START,
                     T_BCAST_STOP, T_CONFIG, T_HELLO, T_MSG, T_SHUTDOWN, T_THUMB, enable_dpi_awareness,
                     grab_jpeg, listen_beacon, local_ips, probe, recv_msg, unpack_msg, url_spans,
                     scan_subnets, send_msg)
@@ -52,7 +52,7 @@ class StudentApp:
         root.overrideredirect(True)
         root.attributes("-topmost", True)
         self.status = tk.Label(root, text="🔍 搜尋教師端中…", bg="#333", fg="white",
-                               font=("Microsoft JhengHei", 9), padx=10, pady=4)
+                               font=(UI_FONT, 9), padx=10, pady=4)
         self.status.pack()
         root.update_idletasks()
         root.geometry(f"+{self.sw - 330}+{self.sh - 80}")
@@ -61,13 +61,17 @@ class StudentApp:
         menu.add_command(label="⚠ 使用警語", command=lambda: ui_common.show_warning(root))
         menu.add_separator()
         menu.add_command(label="結束學生端（停止分享畫面）", command=root.destroy)
-        self.status.bind("<Button-3>", lambda e: menu.tk_popup(e.x_root, e.y_root))
+        for ev in ("<Button-3>", "<Button-2>", "<Control-Button-1>"):   # Windows 右鍵／Mac 右鍵與 Control＋點
+            self.status.bind(ev, lambda e: menu.tk_popup(e.x_root, e.y_root))
         ui_common.first_run_warning(root, "student")
+        if IS_MAC:
+            root.after(800, lambda: ui_common.check_mac_permission(root, "student"))
 
         # 廣播用全螢幕視窗
         self.bwin = tk.Toplevel(root)
         self.bwin.withdraw()
-        self.bwin.overrideredirect(True)
+        if not IS_MAC:                   # Mac 改用系統全螢幕（蓋得過選單列和 Dock）
+            self.bwin.overrideredirect(True)
         self.bwin.configure(bg="black")
         self.blabel = tk.Label(self.bwin, bg="black")
         self.blabel.pack(fill="both", expand=True)
@@ -219,9 +223,13 @@ class StudentApp:
         if on:
             self.bwin.geometry(f"{self.sw}x{self.sh}+0+0")
             self.bwin.deiconify()
+            if IS_MAC:
+                self.bwin.attributes("-fullscreen", True)
             self.bwin.attributes("-topmost", True)
             self.bwin.focus_force()
         else:
+            if IS_MAC:
+                self.bwin.attributes("-fullscreen", False)
             self.bwin.withdraw()
             self.blabel.config(image="")
             self.blabel.image = None
@@ -237,7 +245,7 @@ class StudentApp:
         top.title("老師的訊息")
         top.attributes("-topmost", True)
         lines = sum(len(line) // 36 + 1 for line in text.splitlines()) or 1
-        box = tk.Text(top, width=40, height=min(12, lines), font=("Microsoft JhengHei", 16),
+        box = tk.Text(top, width=40, height=min(12, lines), font=(UI_FONT, 16),
                       wrap="word", padx=24, pady=16, relief="flat", bg=top.cget("bg"), cursor="arrow")
         pos = 0
         for i, (a, b, u) in enumerate(spans):
@@ -256,7 +264,7 @@ class StudentApp:
             row = tk.Frame(top)
             row.pack(fill="x", padx=24, pady=2)
             short = u if len(u) <= 48 else u[:45] + "…"
-            tk.Label(row, text=short, fg="#555", anchor="w", font=("Microsoft JhengHei", 9)).pack(
+            tk.Label(row, text=short, fg="#555", anchor="w", font=(UI_FONT, 9)).pack(
                 side="left", fill="x", expand=True)
             tk.Button(row, text="📋 複製", command=lambda u=u: self._copy(u, top)).pack(side="right", padx=2)
             tk.Button(row, text="🌐 開啟", command=lambda u=u: webbrowser.open(u)).pack(side="right", padx=2)
@@ -264,7 +272,7 @@ class StudentApp:
             for u in urls[:3]:            # 最多自動開 3 個，避免一次跳太多分頁
                 webbrowser.open(u)
             tk.Label(top, text="已用瀏覽器自動開啟網址", fg="#2e7d32",
-                     font=("Microsoft JhengHei", 9)).pack(pady=(4, 0))
+                     font=(UI_FONT, 9)).pack(pady=(4, 0))
         tk.Button(top, text="知道了", width=10, command=top.destroy).pack(pady=(10, 15))
         top.update_idletasks()
         x = (self.sw - top.winfo_width()) // 2

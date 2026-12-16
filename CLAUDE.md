@@ -35,9 +35,16 @@
 - `T_MSG` 內容改 JSON `{text, open}`（`pack_msg`／`unpack_msg`，相容舊版純文字）。`find_urls`／`url_spans`：http(s) 與 `www.`（補 https），去掉中英文結尾標點、去重、最多 5 個。
 - 教師端傳送視窗：多行輸入、偵測網址數、「在學生電腦自動開啟網址」勾選（記在設定檔 `autoOpenUrls`）。學生端訊息框：網址藍色可點，每個網址有「開啟」「複製」按鈕；`open` 時自動 `webbrowser.open` 最多 3 個。測試 `tools/test_message.py`（17 項）。
 
+## Mac 版（v1.3.0）
+- `common.IS_MAC`／`UI_FONT`（Mac PingFang TC、Windows Microsoft JhengHei、Linux Noto Sans CJK TC），所有字型都用 `UI_FONT`。設定檔 Mac 在 `~/Library/Application Support/ClassroomBroadcastMonitor`（有 `APPDATA` 環境變數時優先，測試靠它）。
+- `mac_screen_permission()`：ctypes 呼叫 CoreGraphics `CGPreflightScreenCaptureAccess`／`CGRequestScreenCaptureAccess`；`ui_common.check_mac_permission()` 跳說明＋「開啟系統設定」。學生端開啟 0.8 秒後檢查，教師端按開始廣播時檢查。
+- 學生端廣播視窗在 Mac 不用 overrideredirect，改 `-fullscreen`（蓋過選單列／Dock）；右鍵選單綁 Button-2／Button-3／Control-Click；教師端 Mac 滾輪用 `-delta`。
+- 打包：`build-exe.yml` 三個 job：`windows`、`mac`（matrix `macos-15`＝AppleSilicon、`macos-15-intel`＝Intel，`--windowed` .app，`plutil` 寫版本與 `NSLocalNetworkUsageDescription`／`NSScreenCaptureUsageDescription`，`codesign -s -` ad-hoc，`ditto -c -k --keepParent` 壓 zip）、`release`（合併 artifacts 發布）。檔名 `ClassroomTeacher-mac-AppleSilicon.zip` 等。圖示 `app/icon.icns` 由 `tools/make_icons.py` 產生。
+- **Mac 版本身沒有在真的 Mac 上測過**（雲端只能打包）；沒有 Apple 開發者簽章／公證，使用者要在「隱私權與安全性」按「強制打開」。
+
 ## 原則
 - 學生端右下角「畫面分享中」與首次警語是刻意的透明設計，不可做隱藏模式。
-- 改版：改 `common.py` 的 `VERSION` → push → Actions「Build Windows exe」Run workflow。網站有改要把 `service-worker.js` 的 `CACHE_NAME` 尾數 +1。
+- 改版：改 `common.py` 的 `VERSION` → push → Actions「Build Windows exe」Run workflow（同時打包 Windows 與 Mac）。網站有改要把 `service-worker.js` 的 `CACHE_NAME` 尾數 +1。
 
 ## 網站（`app.js`）
 - localStorage 前綴 `cbm.`：`gen`（產生器 `{ip, names, mode}`）、`fold`、`fsize`、`warnSeen`、`marquee`、`ver`（最新 Release 快取）。

@@ -44,7 +44,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 <section>
 <h2>需要準備什麼</h2>
 <ul>
-<li>Windows 10 或 11 的電腦（一台當教師端，其他當學生端）。</li>
+<li>Windows 10／11（64 位元）或 Mac 電腦，一台當教師端，其他當學生端；兩種系統可以混用。</li>
 <li>所有電腦接在<b>同一台路由器或交換器</b>底下（同一個 Wi-Fi 也可以，但有線比較順）。</li>
 <li>每台電腦的使用者都已經知道「畫面會被老師看到」。</li>
 </ul>
@@ -60,6 +60,18 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 <li>Windows 防火牆會問要不要允許連線：<span class="red">請勾「私人網路」並按「允許存取」</span>。按錯了請看下面「常見問題」。</li>
 <li>第一次開啟會跳出使用警語，看完按「我知道了」。</li>
 </ol>
+</section>
+
+<section id="mac">
+<h2>Mac 版</h2>
+<p>到<a href="index.html#mac">下載頁的 Mac 區</a>，依晶片下載：點左上角的蘋果圖示 →「關於這台 Mac」，「晶片」寫 Apple M1／M2／M3… 選 <b>Apple 晶片</b>；「處理器」寫 Intel 選 <b>Intel</b>。</p>
+<ol>
+<li><b>解壓縮</b>：雙擊 zip，會出現 <code>ClassroomTeacher</code>（或 <code>ClassroomStudent</code>）程式，建議拖到「應用程式」資料夾。</li>
+<li><b>第一次打開</b>：會出現「無法打開／Apple 無法驗證」。這是因為沒有付費的 Apple 開發者簽章（像沒有貼「官方認證貼紙」），不是中毒。先按「完成」，再到「系統設定 → 隱私權與安全性」，拉到最下面按「<b>強制打開</b>」（或「仍要打開」），輸入密碼。之後就能直接開。</li>
+<li><b>區域網路與防火牆</b>：跳出「允許尋找區域網路上的裝置」按「允許」；防火牆問「接受連入連線」也按「允許」，教師端一定要允許，學生才連得上。</li>
+<li><b>螢幕錄製權限</b>：學生端一打開、教師端按「開始廣播」時，若還沒授權，程式會跳出說明。按「開啟系統設定」，在「螢幕與系統錄音」（舊版叫「螢幕錄製」）打開本程式的開關，照提示「結束並重新打開」。<span class="red">沒開的話，老師只會看到學生的桌布。</span></li>
+</ol>
+<div class="note">💡 Mac 版和 Windows 版可以混用，例如老師用 MacBook、學生用 Windows 電腦，只要在同一個網路。廣播時，Mac 學生端會切到全螢幕（獨立的桌面空間），老師停止廣播就會自動退出。</div>
 </section>
 
 <section>
@@ -163,7 +175,7 @@ python student.py --teacher 192.168.1.10 --name 第2台</pre>
 <li>本軟體以 MIT 授權免費提供，「現況提供、不負任何保證」；因使用造成的任何損失，作者不負責任。</li>
 <li>請只從官方下載頁或 GitHub 下載，不要使用來路不明的版本。</li>
 <li>下載頁的產生器設定只存在你的瀏覽器，不會上傳；範例的 IP 與名稱是虛構的。</li>
-<li>本工具為非官方工具，與 Microsoft Windows、Python Software Foundation、GitHub 等無隸屬或合作關係；這些名稱為其所有者的商標。</li>
+<li>本工具為非官方工具，與 Microsoft Windows、Apple macOS、Python Software Foundation、GitHub 等無隸屬或合作關係；這些名稱為其所有者的商標。</li>
 </ul>
 </section>
 

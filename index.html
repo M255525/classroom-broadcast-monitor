@@ -96,6 +96,8 @@ h1,h2,h3{margin:0;line-height:1.3}
 .pc b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:.72rem;background:var(--note);border:1px solid var(--note-line);border-radius:1rem;padding:0 .5rem;font-weight:700;color:#7A5A00}
 .status{margin-top:.4rem;font-weight:700}
+.macgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.5rem 0}
+@media (max-width:600px){.macgrid{grid-template-columns:1fr}}
 .scroll{overflow-x:auto}
 table.cap{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:.5rem}
 table.cap th,table.cap td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;white-space:nowrap}
@@ -143,7 +145,7 @@ details.faq summary{cursor:pointer;font-weight:700}
     <div>
       <h2>一間教室、幾台電腦，<br>老師看得到、也播得出去</h2>
       <p>同一個區域網路裡，老師一鍵把自己的畫面全螢幕送到每台學生電腦，也能同時看到每台學生正在做什麼。</p>
-      <div class="tags"><span>1～40 台</span><span>Windows 免安裝（解壓即用）</span><span>免伺服器</span><span>免註冊</span><span>資料不出教室</span><span>MIT 開源</span></div>
+      <div class="tags"><span>1～40 台</span><span>Windows／Mac</span><span>免安裝（解壓即用）</span><span>免伺服器</span><span>免註冊</span><span>資料不出教室</span><span>MIT 開源</span></div>
     </div>
     <div class="dl">
       <a class="dlbtn" id="dlTeacher" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher.zip"><span class="ico">🧑‍🏫</span><span>下載教師端<small>ClassroomTeacher.zip｜老師那台</small></span></a>
@@ -152,6 +154,27 @@ details.faq summary{cursor:pointer;font-weight:700}
       <div class="ver" id="verLine">最新版本：查詢中…</div>
     </div>
   </section>
+
+  <div class="card" id="mac">
+    <h3>🍎 Mac 版</h3>
+    <p class="small">先確認晶片：點左上角的蘋果圖示 →「關於這台 Mac」，「晶片」寫 <b>Apple M1／M2／M3…</b> 選 Apple 晶片；「處理器」寫 <b>Intel</b> 選 Intel。</p>
+    <div class="macgrid">
+      <a class="btn" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher-mac-AppleSilicon.zip">教師端｜Apple 晶片</a>
+      <a class="btn" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent-mac-AppleSilicon.zip">學生端｜Apple 晶片</a>
+      <a class="btn alt" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher-mac-Intel.zip">教師端｜Intel</a>
+      <a class="btn alt" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent-mac-Intel.zip">學生端｜Intel</a>
+    </div>
+    <details class="faq"><summary>第一次在 Mac 打開的步驟（一定要看）</summary>
+      <ol class="small">
+        <li>雙擊 zip 解壓縮，把 <b>ClassroomTeacher</b>（或 ClassroomStudent）拖到「應用程式」資料夾。</li>
+        <li>雙擊打開。因為沒有付費的 Apple 開發者簽章，會出現「無法打開／Apple 無法驗證」，先按「完成」或「取消」。</li>
+        <li>到「系統設定 → 隱私權與安全性」，拉到最下面，在本程式旁按「<b>強制打開</b>」（或「仍要打開」），輸入密碼確認。之後就能直接開。</li>
+        <li>跳出「允許尋找區域網路上的裝置」時按<b>允許</b>；防火牆詢問「接受連入連線」時也按<b>允許</b>（教師端一定要）。</li>
+        <li>學生端（以及要廣播的教師端）需要「<b>螢幕錄製</b>」權限：程式會跳出說明，按「開啟系統設定」，在「螢幕與系統錄音」打開本程式，照提示「結束並重新打開」。沒開的話只會拍到桌布。</li>
+      </ol>
+    </details>
+    <p class="small">Mac 版與 Windows 版可以混用（例如老師用 Mac、學生用 Windows），只要在同一個網路。</p>
+  </div>
 
   <div class="note">
     <h3>💡 白話說明</h3>
@@ -222,7 +245,7 @@ details.faq summary{cursor:pointer;font-weight:700}
     <details class="faq"><summary>可以用在不同教室、或透過網際網路連線嗎？</summary><p class="small">不行。本軟體只設計給同一個區域網路使用，畫面沒有加密，也不建議開放到網際網路。</p></details>
     <details class="faq"><summary>下課時要一台一台關學生端嗎？</summary><p class="small">不用。老師關掉教師端，所有學生端會倒數 5 分鐘後自動關閉；倒數期間老師重新開啟教師端，就會取消倒數並自動連回來。只是網路斷線的話，學生端不會倒數，會自動重連。</p></details>
     <details class="faq"><summary>學生會知道自己被監看嗎？</summary><p class="small">會。學生端右下角一直顯示「畫面分享中」，第一次開啟也會跳出警語。請上課前先口頭告知學員。</p></details>
-    <details class="faq"><summary>Mac 或手機能用嗎？</summary><p class="small">目前只提供 Windows exe。Mac 可以用 Python 原始碼執行（需要另外允許螢幕錄製權限），手機不支援。</p></details>
+    <details class="faq"><summary>哪些系統可以用？</summary><p class="small">Windows 10／11（64 位元）、macOS（Apple 晶片與 Intel 都有）。Windows 7／8、32 位元、S 模式、Chromebook、手機、平板不支援。不同系統可以混用。</p></details>
     <p class="small" style="margin-top:.5rem">更多說明請看 <a href="manual.html">📖 操作手冊</a>。</p>
   </div>
 

@@ -36,6 +36,15 @@
 第一次開啟時，Windows 防火牆會詢問，請勾選「私人網路」並按允許。
 Windows 可能顯示「Windows 已保護您的電腦」（因為程式沒有付費的數位簽章），按「其他資訊 → 仍要執行」即可。
 
+## Mac 版
+
+| 晶片 | 教師端 | 學生端 |
+|---|---|---|
+| Apple 晶片（M1／M2／M3…） | [下載](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher-mac-AppleSilicon.zip) | [下載](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent-mac-AppleSilicon.zip) |
+| Intel | [下載](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher-mac-Intel.zip) | [下載](https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent-mac-Intel.zip) |
+
+第一次打開會被擋（沒有付費的 Apple 開發者簽章）：到「系統設定 → 隱私權與安全性」按「強制打開」。還要允許「區域網路」與「螢幕錄製」權限，詳見[操作手冊](https://m255525.github.io/classroom-broadcast-monitor/manual.html#mac)。
+
 ## 用 Python 原始碼執行
 
 ```

@@ -87,7 +87,7 @@ var WARN_HTML = '<h2>⚠ 使用警語</h2><ul>' +
   '<li>本軟體以 MIT 授權免費提供，「現況提供、不負任何保證」；因使用造成的資料遺失、設備或法律問題，作者不負責任。</li>' +
   '<li>程式沒有付費的數位簽章，Windows 或防毒軟體可能跳出警告、甚至誤判隔離；請只從本頁或官方 GitHub 下載，不要使用來路不明的版本。</li>' +
   '<li>本頁的啟動檔產生器設定只存在這台裝置的瀏覽器，不會上傳；範例的 IP 與電腦名稱是虛構的。</li>' +
-  '<li>本工具為非官方工具，與 Microsoft Windows、Python Software Foundation、GitHub 等無隸屬或合作關係；這些名稱為其所有者的商標。</li></ul>';
+  '<li>本工具為非官方工具，與 Microsoft Windows、Apple macOS、Python Software Foundation、GitHub 等無隸屬或合作關係；這些名稱為其所有者的商標。</li></ul>';
 function showWarn(){ openModal(WARN_HTML + '<div class="vstack"><button class="btn" data-act="close">我知道了</button></div>'); }
 function sec(id, title, val, body){ return '<details class="set-sec" data-sec="' + id + '"><summary><span class="sst">' + title + '</span><span class="ssv">' + esc(val) + '</span></summary><div class="set-body">' + body + '</div></details>'; }
 function openSettings(){

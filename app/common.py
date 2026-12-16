@@ -10,7 +10,7 @@ import time
 from PIL import Image
 
 APP_NAME = "教室廣播監看"
-VERSION = "1.2.4"          # 改版時記得同步改 index.html 的版本說明
+VERSION = "1.3.0"          # 改版時記得同步改 index.html 的版本說明
 
 TCP_PORT = 50000          # 主要連線用
 UDP_PORT = 50001          # 自動尋找教師端用（廣播信標）
@@ -55,6 +55,30 @@ def auto_bcast(n):
     if n <= 20:
         return "折衷", (1440, 55, 5)
     return "省頻寬", BCAST_PRESETS["省頻寬"]
+
+
+IS_MAC = sys.platform == "darwin"
+IS_WIN = sys.platform.startswith("win")
+# 介面字型：各系統內建的繁體中文字型
+UI_FONT = "PingFang TC" if IS_MAC else ("Microsoft JhengHei" if IS_WIN else "Noto Sans CJK TC")
+
+
+def mac_screen_permission(request=True):
+    """macOS：檢查（必要時請求）「螢幕錄製」權限。沒權限時截圖只會拍到桌布。其他系統一律 True"""
+    if not IS_MAC:
+        return True
+    try:
+        import ctypes
+        cg = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        cg.CGPreflightScreenCaptureAccess.restype = ctypes.c_bool
+        if cg.CGPreflightScreenCaptureAccess():
+            return True
+        if request:
+            cg.CGRequestScreenCaptureAccess.restype = ctypes.c_bool
+            cg.CGRequestScreenCaptureAccess()     # 跳出系統的權限詢問
+        return False
+    except Exception:
+        return True                               # 舊版 macOS 沒有這個 API，就當作有權限
 
 
 def enable_dpi_awareness():

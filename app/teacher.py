@@ -14,7 +14,7 @@ import mss
 from PIL import Image, ImageTk
 
 import ui_common
-from common import (APP_NAME, VERSION, BEACON, TCP_PORT, UDP_PORT, BCAST_PRESETS,
+from common import (APP_NAME, IS_MAC, UI_FONT, VERSION, BEACON, TCP_PORT, UDP_PORT, BCAST_PRESETS,
                     FOCUS_PROFILE, T_BCAST_FRAME, T_BCAST_START, T_BCAST_STOP,
                     T_CONFIG, T_HELLO, T_MSG, T_PROBE, T_SHUTDOWN, T_THUMB, auto_bcast,
                     enable_dpi_awareness, grab_jpeg, local_ip, local_ips, recv_msg,
@@ -279,9 +279,9 @@ class TeacherApp:
         info.pack(fill="x")
         self.ips = local_ips() or ["127.0.0.1"]
         tk.Label(info, text="本機 IP：" + "、".join(self.ips), padx=10,
-                 font=("Microsoft JhengHei", 10, "bold"), fg="#1B2A4A").pack(side="left")
+                 font=(UI_FONT, 10, "bold"), fg="#1B2A4A").pack(side="left")
         tk.Button(info, text="📋 複製 IP", command=self.copy_ip, pady=0).pack(side="left")
-        self.status = tk.Label(info, anchor="w", padx=10, fg="#444", font=("Microsoft JhengHei", 9))
+        self.status = tk.Label(info, anchor="w", padx=10, fg="#444", font=(UI_FONT, 9))
         self.status.pack(side="left", fill="x")
 
         # 可捲動的監看牆
@@ -300,7 +300,7 @@ class TeacherApp:
         self.canvas.bind_all("<Button-4>", lambda e: self.canvas.yview_scroll(-3, "units"))  # Linux
         self.canvas.bind_all("<Button-5>", lambda e: self.canvas.yview_scroll(3, "units"))
         self.empty = tk.Label(self.grid, text="等待學生連線…\n請在學生電腦開啟學生端",
-                              bg="#eceff4", fg="#777", font=("Microsoft JhengHei", 14), pady=60)
+                              bg="#eceff4", fg="#777", font=(UI_FONT, 14), pady=60)
 
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         ui_common.first_run_warning(root, "teacher")
@@ -321,11 +321,14 @@ class TeacherApp:
     def _on_wheel(self, e):
         if isinstance(e.widget, str) or e.widget.winfo_toplevel() is not self.root:
             return
-        self.canvas.yview_scroll(int(-e.delta / 120) * 3, "units")
+        step = -e.delta if IS_MAC else int(-e.delta / 120) * 3     # Mac 的滾輪數值小很多
+        self.canvas.yview_scroll(step, "units")
 
     # ---------- 廣播 ----------
     def toggle_broadcast(self):
         on = not self.server.broadcasting
+        if on and IS_MAC:
+            ui_common.check_mac_permission(self.root, "teacher")   # 沒權限只拍得到桌布，先提醒
         self.server.set_broadcast(on)
         if on:
             self.btn_bcast.config(text="■ 停止廣播", bg="#c62828")
@@ -344,7 +347,7 @@ class TeacherApp:
         fb.attributes("-topmost", True)
         fb.geometry(f"+{self.root.winfo_screenwidth() // 2 - 110}+8")
         tk.Button(fb, text="● 廣播中｜按此停止", bg="#c62828", fg="white",
-                  font=("Microsoft JhengHei", 11, "bold"), padx=12,
+                  font=(UI_FONT, 11, "bold"), padx=12,
                   command=self.toggle_broadcast).pack()
         self.float_bar = fb
 
@@ -354,12 +357,12 @@ class TeacherApp:
         top.title("傳送訊息")
         top.transient(self.root)
         top.resizable(False, False)
-        font = ("Microsoft JhengHei", 11)
+        font = (UI_FONT, 11)
         tk.Label(top, text="要顯示在所有學生電腦上的訊息（可以貼網址）：", font=font, anchor="w").pack(
             fill="x", padx=14, pady=(12, 4))
         box = tk.Text(top, width=56, height=5, font=font, wrap="word")
         box.pack(padx=14)
-        info = tk.Label(top, text="", fg="#1B2A4A", font=("Microsoft JhengHei", 9), anchor="w")
+        info = tk.Label(top, text="", fg="#1B2A4A", font=(UI_FONT, 9), anchor="w")
         info.pack(fill="x", padx=14, pady=(4, 0))
         cfg = ui_common.load_cfg()
         auto = tk.BooleanVar(value=bool(cfg.get("autoOpenUrls", False)))
@@ -470,7 +473,7 @@ class TeacherApp:
         img = tk.Label(frame, image=blank, bd=0, cursor="hand2")
         img.image = blank
         img.pack()
-        name = tk.Label(frame, font=("Microsoft JhengHei", 9 if tw < 260 else 10), bg="white",
+        name = tk.Label(frame, font=(UI_FONT, 9 if tw < 260 else 10), bg="white",
                         anchor="w", width=1)
         name.pack(fill="x", padx=4)
         img.bind("<Button-1>", lambda e, a=addr: self.open_viewer(a))

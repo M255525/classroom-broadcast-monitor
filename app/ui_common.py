@@ -4,12 +4,12 @@ import os
 import tkinter as tk
 import webbrowser
 
-from common import APP_NAME, VERSION
+from common import APP_NAME, IS_MAC, UI_FONT, VERSION, mac_screen_permission
 
 SITE_URL = "https://m255525.github.io/classroom-broadcast-monitor/"
 MANUAL_URL = SITE_URL + "manual.html"
 REPO_URL = "https://github.com/M255525/classroom-broadcast-monitor"
-FONT = ("Microsoft JhengHei", 10)
+FONT = (UI_FONT, 10)
 
 WARNING_TEXT = """\
 1. 本程式會把學生電腦的畫面傳給教師端。請只用在你有權管理的電腦（例如自己的教室、公司訓練教室），並在使用前清楚告知使用者「畫面會被老師看到」。未經同意監看他人電腦，可能違反個人資料保護法或其他法規。
@@ -20,11 +20,16 @@ WARNING_TEXT = """\
 
 4. 本程式以 MIT 授權免費提供，「現況提供、不負任何保證」；因使用造成的任何損失，作者不負責任。
 
-5. 本程式為非官方工具，與 Microsoft Windows、Python、GitHub 等無隸屬或合作關係，這些名稱為其所有者的商標。"""
+5. 本程式為非官方工具，與 Microsoft Windows、Apple macOS、Python、GitHub 等無隸屬或合作關係，這些名稱為其所有者的商標。"""
 
 
 def _cfg_path():
-    base = os.environ.get("APPDATA") or os.path.expanduser("~")
+    if os.environ.get("APPDATA"):                         # Windows（測試時也用它指定暫存資料夾）
+        base = os.environ["APPDATA"]
+    elif IS_MAC:
+        base = os.path.expanduser("~/Library/Application Support")
+    else:
+        base = os.path.expanduser("~/.config")
     folder = os.path.join(base, "ClassroomBroadcastMonitor")
     os.makedirs(folder, exist_ok=True)
     return os.path.join(folder, "settings.json")
@@ -80,6 +85,27 @@ def first_run_warning(root, role):
         cfg[key] = VERSION
         save_cfg(cfg)
         root.after(300, lambda: show_warning(root))
+
+
+MAC_PERMISSION_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+
+
+def check_mac_permission(root, role):
+    """Mac：沒有「螢幕錄製」權限時說明怎麼開（學生端一開就檢查；教師端開始廣播時檢查）"""
+    if mac_screen_permission(request=True):
+        return True
+    who = "老師才看得到你的畫面" if role == "student" else "才能把你的畫面廣播給學生"
+    body = (f"macOS 需要你允許「螢幕錄製」，{who}。\n\n"
+            "1. 按下面的「開啟系統設定」\n"
+            "2. 在「螢幕與系統錄音」（或「螢幕錄製」）清單裡，打開本程式的開關\n"
+            "3. 系統會要求「結束並重新打開」，照做即可\n\n"
+            "沒有開啟的話，畫面只會拍到桌布。")
+    import subprocess
+    _dialog(root, "需要螢幕錄製權限", body, [
+        ("開啟系統設定", lambda: subprocess.Popen(["open", MAC_PERMISSION_URL])),
+        ("稍後", None),
+    ])
+    return False
 
 
 def show_about(root):
@@ -169,7 +195,7 @@ class MarqueeBar(tk.Frame):
         if self.text_id is None:
             x = max(self.canvas.winfo_width(), 600)
             self.text_id = self.canvas.create_text(x, 15, text=text, anchor="w", fill="#F8F6F0",
-                                                   font=("Microsoft JhengHei", 10, "bold"))
+                                                   font=(UI_FONT, 10, "bold"))
         else:
             self.canvas.itemconfig(self.text_id, text=text)
         if not self.shown:
