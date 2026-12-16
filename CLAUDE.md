@@ -5,7 +5,7 @@
 ## 結構
 - `app/`：桌面程式。`common.py`（`APP_NAME`、`VERSION`、協定、截圖 `grab_jpeg`）、`ui_common.py`（關於、警語、設定檔 `%APPDATA%\ClassroomBroadcastMonitor\settings.json` 的 `warnSeen_teacher/student`）、`teacher.py`、`student.py`、`icon.ico`。
 - 網站：`index.html`（CSS）＋`app.js`＋`manual.html`（改 `tools/manual_body.html` 後跑 `python tools/build_manual.py`，創作者區塊快取在 `tools/creator_block.html`）＋PWA（`manifest.json`、`service-worker.js`、`icons/`，`tools/make_icons.py` 自繪，同時產生 `app/icon.ico`）。
-- `.github/workflows/pages.yml`：push master 部署網站（`upload-pages-artifact@v4`）。`build-exe.yml`：推 `v*` 標籤 → windows-latest 用 PyInstaller 打包 `ClassroomTeacher.exe`、`ClassroomStudent.exe` 並建立 Release；也可手動 Run workflow 只打包。
+- `.github/workflows/pages.yml`：push master 部署網站（`upload-pages-artifact@v4`）。`build-exe.yml`：Actions 頁 Run workflow（勾「建立 Release」，版本讀 `common.py` 的 `VERSION`）或推 `v*` 標籤 → windows-latest 用 PyInstaller 打包 `ClassroomTeacher.exe`、`ClassroomStudent.exe` 並建立 Release。Claude session 的 proxy 擋推標籤（403），所以發布一律用 Run workflow。
 
 ## 協定（`common.py`）
 - UDP 50001：教師端每 2 秒廣播 `BEACON`；學生端聽到就拿到 IP。TCP 50000：主連線，訊息格式 `!BI`（1 byte 種類＋4 byte 長度）＋內容。
@@ -26,7 +26,7 @@
 
 ## 原則
 - 學生端右下角「畫面分享中」與首次警語是刻意的透明設計，不可做隱藏模式。
-- 改版：改 `common.py` 的 `VERSION` → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。網站有改要把 `service-worker.js` 的 `CACHE_NAME` 尾數 +1。
+- 改版：改 `common.py` 的 `VERSION` → push → Actions「Build Windows exe」Run workflow。網站有改要把 `service-worker.js` 的 `CACHE_NAME` 尾數 +1。
 
 ## 網站（`app.js`）
 - localStorage 前綴 `cbm.`：`gen`（產生器 `{ip, names, mode}`）、`fold`、`fsize`、`warnSeen`、`marquee`、`ver`（最新 Release 快取）。

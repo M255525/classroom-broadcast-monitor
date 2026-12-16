@@ -61,8 +61,9 @@ manual.html         操作手冊
 
 1. 改 `app/common.py` 的 `VERSION`
 2. commit 並 push
-3. 推標籤：`git tag v1.0.1 && git push origin v1.0.1`
-4. GitHub Actions 會自動打包兩個 exe 並建立 Release，下載頁按鈕自動指到最新版
+3. 到 GitHub 的 **Actions → Build Windows exe → Run workflow**（勾「建立 Release」）
+4. 雲端自動打包兩個 exe，用 VERSION 建立 Release（例如 v1.2.1），下載頁按鈕自動指到最新版
+（也可以推 `v` 開頭的標籤觸發。）
 
 ## ⚠ 使用聲明
 

@@ -1,11 +1,17 @@
-# 雲端自動打包 Windows .exe
-# - 推一個 v 開頭的標籤（例如 v1.0.0）→ 打包並建立 Release，網站下載按鈕會自動指到最新版
-# - 也可在 Actions 頁手動按 Run workflow，只打包不發布（到該次執行頁下載 exe 測試）
+# 雲端自動打包 Windows .exe 並建立 Release
+# 發布新版：改 app/common.py 的 VERSION → push → 到 Actions 頁「Build Windows exe」按 Run workflow
+#   （勾「建立 Release」，版本號自動讀 VERSION，例如 v1.2.0；下載頁按鈕會自動指到最新版）
+# 也支援推 v 開頭的標籤觸發。
 name: Build Windows exe
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      release:
+        description: "建立 Release（版本號讀 app/common.py 的 VERSION）"
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
@@ -16,6 +22,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            v=$(python -c "import re;print(re.search(r'VERSION = \"(.+?)\"', open('app/common.py', encoding='utf-8').read()).group(1))")
+            echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install
         run: pip install -r app/requirements.txt pyinstaller
       - name: Build
@@ -28,8 +44,11 @@ jobs:
           name: windows-exe
           path: app/dist/*.exe
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: 教室廣播監看 ${{ steps.ver.outputs.tag }}
           files: app/dist/*.exe
           generate_release_notes: true
