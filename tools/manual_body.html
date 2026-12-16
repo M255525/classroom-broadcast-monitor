@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教室廣播監看・操作手冊</title>
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1C2333;--sub:#5B6478;--bg:#EEF1F6;--paper:#FFFFFF;--line:#D5DBE6;--main:#1B2A4A;--red:#C0392B;--accent:#B86E00;--note:#FFF6D6;--note-line:#E9C85A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;font-weight:500;font-size:17px;line-height:1.75}
+main{max-width:800px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-weight:900;line-height:1.35;color:var(--main)}
+h1{font-size:30px;margin:0 0 6px}
+h2{font-size:22px;margin:4px 0 8px}
+section{background:var(--paper);border-radius:14px;border:1.5px solid var(--line);padding:12px 18px 14px;margin-top:14px}
+a{color:var(--accent);font-weight:700}
+li{margin:5px 0}
+ol,ul{padding-left:1.3em}
+.red{color:var(--red);font-weight:900}
+.note{background:var(--note);border:1.5px solid var(--note-line);border-radius:10px;padding:8px 12px;margin:8px 0}
+code{font-family:'JetBrains Mono',Consolas,monospace;background:#EEF1F6;border-radius:4px;padding:0 4px;font-size:.9em;word-break:break-all}
+pre{background:#10182B;color:#E9EEF8;border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}thead th{background:var(--main);color:#fff}.tw{overflow-x:auto}
+@media print{body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>教室廣播監看・操作手冊</h1>
+<p><a href="index.html">← 回到下載頁</a></p>
+
+<section>
+<h2>這是什麼</h2>
+<p>上電腦課最常遇到兩件事：「老師在講，學生看不清楚投影」和「學生卡住了，老師要一台一台走過去看」。這套免費軟體讓同一個區域網路裡的電腦分成兩種角色：</p>
+<ul>
+<li><b>教師端</b>（老師那台）：同時看到每台學生電腦的畫面；可以把自己的畫面全螢幕廣播出去；可以傳文字訊息。</li>
+<li><b>學生端</b>（其他每台）：每秒把畫面傳給老師，並接收老師的廣播與訊息。</li>
+</ul>
+<p>不需要另外架伺服器、不用註冊帳號，畫面只在教室裡的網路傳，不會經過網際網路。</p>
+</section>
+
+<section>
+<h2>需要準備什麼</h2>
+<ul>
+<li>Windows 10 或 11 的電腦（一台當教師端，其他當學生端）。</li>
+<li>所有電腦接在<b>同一台路由器或交換器</b>底下（同一個 Wi-Fi 也可以，但有線比較順）。</li>
+<li>每台電腦的使用者都已經知道「畫面會被老師看到」。</li>
+</ul>
+<div class="note">💡 <b>白話說明：區域網路（LAN）</b>就像同一棟大樓的住戶，彼此串門子不用出大門。本軟體只在「大樓裡」傳畫面。</div>
+</section>
+
+<section>
+<h2>下載與第一次開啟</h2>
+<ol>
+<li>在<a href="index.html">下載頁</a>：老師那台下載 <code>ClassroomTeacher.exe</code>，其他每台下載 <code>ClassroomStudent.exe</code>。放桌面就可以，不用安裝。</li>
+<li>雙擊開啟。若 Windows 顯示<b>「Windows 已保護您的電腦」</b>，按「其他資訊」→「仍要執行」。這是因為程式沒有付費的數位簽章（像沒有貼「官方認證貼紙」），不是中毒。</li>
+<li>Windows 防火牆會問要不要允許連線：<span class="red">請勾「私人網路」並按「允許存取」</span>。按錯了請看下面「常見問題」。</li>
+<li>第一次開啟會跳出使用警語，看完按「我知道了」。</li>
+</ol>
+</section>
+
+<section>
+<h2>怎麼用</h2>
+<ol>
+<li><b>先開教師端</b>：視窗上方會顯示「本機 IP」，旁邊有「📋 複製 IP」按鈕（通常用不到）。</li>
+<li><b>再開學生端</b>：<b>不用輸入 IP</b>，學生端會依序自動尋找，右下角小條會顯示目前進行到哪一步：
+<ol>
+<li><b>等待廣播</b>（約 4 秒）：教師端每 2 秒會在網路上「喊一聲我在這裡」。</li>
+<li><b>試上次的教師端</b>：連上過一次就會記住老師電腦的 IP，下次直接問。</li>
+<li><b>掃描同網段</b>（約 2～3 秒）：喊話被擋住時，學生端會同時問同網段的 254 個位址「你是教師端嗎？」，只有教師端會回答「是」。</li>
+</ol>
+小條變成綠色「● 已連線教師端｜畫面分享中」就成功了。</li>
+<li><b>監看</b>：教師端會排出每台學生的畫面（依名稱排序，「第2台」排在「第10台」前面），台數多時可以往下捲動。<b>點任一格</b>可開大視窗放大看，那一台會自動暫時改成清楚、每 0.5 秒更新的畫面，關掉就恢復。名稱旁出現紅字「⚠ 無回應」代表那台超過 6 秒沒有新畫面；超過 30 秒完全沒反應（例如直接關機）會自動從畫面移除。</li>
+<li><b>格子大小</b>：上方「格子」選「自動」會依台數調整並撐滿視窗；也可以手動選大／中／小。</li>
+<li><b>廣播畫質</b>：上方「廣播畫質」選「自動」會依台數調整；畫面細節很多（例如看程式碼）可選「清晰」，網路卡就選「省頻寬」。廣播中，狀態列會顯示目前的流量。</li>
+<li><b>廣播</b>：按「▶ 開始廣播我的畫面」，教師端視窗會自動縮小（避免把自己的控制視窗也播出去），學生電腦變成全螢幕顯示老師的畫面。螢幕最上方中間有紅色「● 廣播中｜按此停止」按鈕，按下就結束。</li>
+<li><b>傳訊息</b>：按「✉ 傳送訊息」，輸入文字，所有學生螢幕會跳出訊息框。</li>
+<li><b>學生端選單</b>：在右下角小條<b>按右鍵</b>，可以看「關於」、「使用警語」，或「結束學生端」停止分享畫面。</li>
+</ol>
+</section>
+
+<section>
+<h2>適合幾台電腦</h2>
+<p>教師端會依連線台數自動調整，讓 20～40 台的電腦教室也能順暢使用：</p>
+<div class="tw"><table>
+<thead><tr><th>學生台數</th><th>監看畫面</th><th>廣播（自動畫質）</th><th>建議網路</th></tr></thead>
+<tbody>
+<tr><td>1～10 台</td><td>每 1 秒，1024 像素寬</td><td>標準：1600 像素寬、每秒 6 張</td><td>Wi-Fi 可，有線更順</td></tr>
+<tr><td>11～20 台</td><td>每 1.5 秒，800 像素寬</td><td>折衷：1440 像素寬、每秒 5 張</td><td>有線網路</td></tr>
+<tr><td>21～40 台</td><td>每 2 秒，640 像素寬</td><td>省頻寬：1280 像素寬、每秒 4 張</td><td>有線千兆網路</td></tr>
+</tbody></table></div>
+<p>估算流量（實際依畫面內容而定，照片、影片比文字畫面大）：40 台時，學生傳給老師的監看畫面合計約 5～15 Mbps，很輕鬆；<b>廣播時老師電腦每秒要送出約 100～200 Mbps</b>，所以 20 台以上請用有線千兆網路，老師電腦也建議接有線。</p>
+<div class="note">💡 <b>白話說明：Mbps</b> 是「每秒傳多少百萬位元」，可以想成水管粗細。一般 Wi-Fi 實際可用約 100～300 Mbps，而且全教室共用；有線千兆網路每台都有 1000 Mbps 的專用水管。</div>
+<p>超過 40 台：程式沒有限制，但請把廣播畫質設為「省頻寬」、格子設為「小」，或分成兩位老師各開一個教師端。</p>
+</section>
+
+<section>
+<h2>學生端啟動檔產生器</h2>
+<p><b>大多數情況用不到</b>，學生端會自己找到教師端。只有教師端與學生端<b>不在同一個網段</b>（例如 IP 前三段不同：192.168.1.x 和 192.168.2.x，常見於跨大樓或分 VLAN 的網路）時，掃描找不到，才需要「直接告訴學生端老師在哪」。另一個用途是替每台取好認的名稱。</p>
+<div class="note">💡 <b>白話說明：網段</b>就像同一條街的門牌，192.168.1.<b>x</b> 的 x 是門牌號碼，前面三段是街名。學生端只會在自己這條街上挨家挨戶問。<br>為什麼下載頁不能自己抓 IP？瀏覽器為了保護隱私，不讓網頁讀取電腦的內部網路位址，所以要到教師端按「📋 複製 IP」再貼過去。</div>
+<ol>
+<li>在教師端視窗上方按「📋 複製 IP」，到<a href="index.html#gen">下載頁的產生器</a>貼上。</li>
+<li>每台學生電腦的名稱一行一個（例如「第1排-左」），會顯示在老師的監看畫面上，比電腦名稱好認。名稱裡的特殊符號會自動去掉。</li>
+<li>按「⬇ 下載」取得 <code>學生端-第1排-左.bat</code>，放在那台電腦的 <code>ClassroomStudent.exe</code> 旁邊，以後雙擊這個 .bat 開啟即可。</li>
+</ol>
+<p>按「📋 複製教室設定（Markdown）」可以把 IP 與電腦清單貼到 Obsidian 或課程筆記留底。產生器設定只存在這台瀏覽器，換電腦請用 ⚙ 下載備份。</p>
+</section>
+
+<section>
+<h2>用 Python 原始碼執行（進階）</h2>
+<p>想自己修改，或在 Mac 上執行，可以下載 GitHub 上的原始碼：</p>
+<pre>cd app
+pip install -r requirements.txt
+python teacher.py
+python student.py --teacher 192.168.1.10 --name 第2台</pre>
+<p>依人數調整的規則都在 <code>common.py</code>：<code>thumb_profile</code>（監看畫面頻率與大小）、<code>BCAST_PRESETS</code>／<code>auto_bcast</code>（廣播畫質）。<code>teacher.py</code> 的 <code>STALE_SEC</code>（幾秒算無回應）、<code>DROP_SEC</code>（幾秒算離線）；<code>student.py</code> 的 <code>ALLOW_ESC</code>（廣播時學生能否按 Esc 關掉全螢幕）。</p>
+<p>測試工具：<code>python tools/test_load.py 40</code> 模擬 40 台學生壓力測試；<code>python tools/gui_demo.py 40</code> 開教師端視窗並接上 40 台模擬學生。</p>
+</section>
+
+<section>
+<h2>運作方式</h2>
+<div class="tw"><table>
+<thead><tr><th>項目</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>找教師端</td><td>① 教師端每 2 秒用 UDP 50001 號連接埠在區網廣播「我在這裡」；② 學生端記得上次連過的教師端 IP；③ 都不行就用 TCP 50000 同時探詢同網段 1～254 號，只有教師端會回答。探詢連線不會出現在監看牆上。</td></tr>
+<tr><td>主要連線</td><td>學生端用 TCP 50000 號連接埠連到教師端，之後所有畫面與指令都走這條線。</td></tr>
+<tr><td>監看畫面</td><td>學生端定時截主螢幕、壓成 JPEG 傳給老師；頻率與大小由教師端依台數通知（見「適合幾台電腦」）。教師端只在收到新畫面時才重新解碼，40 台也不卡。</td></tr>
+<tr><td>廣播畫面</td><td>教師端截一次畫面、壓一次，送給每台學生；每台各自一條傳送線，慢的電腦只會掉格，不會拖慢其他台。</td></tr>
+<tr><td>斷線</td><td>學生端斷線會自動每 2 秒重連；廣播中斷線，學生的全螢幕會自動關掉。學生電腦直接斷電時，教師端 30 秒後自動移除。</td></tr>
+</tbody></table></div>
+<div class="note">💡 <b>白話說明：連接埠（Port）</b>是同一台電腦上不同程式用的「門牌號碼」；<b>TCP</b> 像掛號信（一定送到、照順序），<b>UDP</b> 像廣播喊話（喊了就算，用來找人）。</div>
+</section>
+
+<section>
+<h2>常見問題</h2>
+<ul>
+<li><b>學生端顯示「找不到教師端」</b>：(1) 確認教師端已開啟；(2) <b>教師端電腦</b>的防火牆有允許「私人網路」（掃描也需要）；(3) 到「設定 → 網路和網際網路 → 內容」把網路設為「私人」；(4) 兩邊 IP 前三段不同（不同網段）時，用啟動檔產生器指定 IP。</li>
+<li><b>防火牆當初按錯了</b>：開「控制台 → Windows Defender 防火牆 → 允許應用程式通過 Windows 防火牆」，找到 ClassroomTeacher／ClassroomStudent（或 Python），把「私人」打勾。</li>
+<li><b>廣播畫面有點卡</b>：多半是 Wi-Fi 頻寬不夠。改用有線網路，或在教師端把「廣播畫質」改成「省頻寬」。</li>
+<li><b>畫面大小怪怪的</b>：程式已處理 Windows 的「顯示縮放比例」，若仍異常請回報你的縮放設定。目前只擷取主螢幕。</li>
+<li><b>學生把學生端關掉怎麼辦</b>：這是刻意的設計——使用者有權知道並停止分享。課堂規範請事先跟學員說明。</li>
+<li><b>可以跨教室、跨網際網路用嗎</b>：不行，也不建議。畫面沒有加密，只適合信任的內部網路。</li>
+</ul>
+</section>
+
+<section>
+<h2>⚠ 使用警語</h2>
+<ul>
+<li>本軟體會把學生電腦的畫面傳給教師端，<b>只能用在你有權管理的電腦</b>，並須<b>事先告知使用者</b>。未經同意監看他人電腦，可能違反《個人資料保護法》或其他法規，相關規定以主管機關公告為準。</li>
+<li>學生端會一直顯示「畫面分享中」，請勿修改程式隱藏它來暗中監看。</li>
+<li>畫面在區域網路內以未加密方式傳送，只適合在信任的內部網路使用。</li>
+<li>本軟體以 MIT 授權免費提供，「現況提供、不負任何保證」；因使用造成的任何損失，作者不負責任。</li>
+<li>請只從官方下載頁或 GitHub 下載，不要使用來路不明的版本。</li>
+<li>下載頁的產生器設定只存在你的瀏覽器，不會上傳；範例的 IP 與名稱是虛構的。</li>
+<li>本工具為非官方工具，與 Microsoft Windows、Python Software Foundation、GitHub 等無隸屬或合作關係；這些名稱為其所有者的商標。</li>
+</ul>
+</section>
+
+<section id="creator">
+<h2>創作者</h2>
+{{CREATOR}}
+</section>
+
+<p style="text-align:center;font-size:14px;color:var(--sub);margin-top:18px">手冊訪客數 <img src="https://visitor-badge.laobi.icu/badge?page_id=m255525.classroombroadcastmonitor.manual" alt="訪客次數" height="20" style="vertical-align:middle"></p>
+</main>
+</body>
+</html>

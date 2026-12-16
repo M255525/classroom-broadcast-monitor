@@ -1,0 +1,7 @@
+*.exe
+build/
+dist/
+*.spec
+__pycache__/
+*.bak
+tools/_shots/

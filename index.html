@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>教室廣播監看｜免費區網廣播與監看軟體</title>
+<meta name="claude:search" content="Download page for a free, open-source Windows classroom screen broadcast and monitoring program for local networks. Visitors download the teacher and student apps, read plain-language explanations, and generate .bat launcher files with the teacher's IP. Navy hero with amber download buttons, similar to classroom management software such as Veyon.">
+
+<meta name="description" content="同一個區域網路裡，老師一鍵把畫面廣播給學生，也能同時監看每台學生電腦。Windows 免安裝、免伺服器、開源免費。">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 畫風：教室講台——深藍黑板、琥珀色投影光、白色螢幕卡片 */
+:root{
+  --bg:#EEF1F6; --paper:#FFFFFF; --ink:#1C2333; --sub:#5B6478; --line:#D5DBE6;
+  --main:#1B2A4A; --on-main:#F8F6F0; --accent:#E8930C; --sky:#78AAE6;
+  --ok:#2E8B57; --bad:#C0392B; --note:#FFF6D6; --note-line:#E9C85A;
+  --mono:'JetBrains Mono','Consolas',monospace;
+  --mq:0px; color-scheme:light;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html[data-fsize="xl"]{font-size:19px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;font-weight:500;line-height:1.65;padding-top:var(--mq)}
+body.has-marquee{--mq:34px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#B86E00;font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.3}
+/* 不可拿掉：所有 hidden 切換都靠這行 */
+[hidden]{display:none!important}
+
+/* 跑馬燈（必備、不可關、滑鼠移入暫停） */
+#marqueeBar{position:fixed;top:0;left:0;right:0;height:34px;background:var(--main);z-index:60;overflow:hidden;display:none;align-items:center}
+#marqueeBar.show{display:flex}
+#marqueeTrack{display:inline-block;white-space:nowrap;padding-left:100%;font-size:15px;font-weight:700;color:var(--on-main);animation:marquee-scroll 30s linear infinite}
+#marqueeBar:hover #marqueeTrack{animation-play-state:paused}
+@keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+#app{max-width:68rem;margin:0 auto;padding:.9rem 1rem calc(2rem + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.bar h1{flex:1 1 15rem;font-size:1.65rem;font-weight:900;color:var(--main);display:flex;align-items:center;gap:.55rem}
+.bar h1 img{width:2.4rem;height:2.4rem;border-radius:.55rem}
+.ibtn{min-height:2.6rem;padding:0 .8rem;border:1.5px solid var(--line);border-radius:.55rem;background:var(--paper);font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:.3rem;text-decoration:none;color:var(--ink)}
+.ibtn:hover{border-color:var(--main)}
+.warn-line{margin:.45rem 0 0;font-size:.82rem;color:var(--sub)}
+.warn-line button{background:none;border:0;padding:0;color:var(--bad);font-weight:700;text-decoration:underline;font-size:inherit}
+
+.hero{margin-top:1rem;background:linear-gradient(135deg,#1B2A4A,#2C4373);color:var(--on-main);border-radius:1.1rem;padding:1.3rem 1.4rem;display:grid;grid-template-columns:1.25fr 1fr;gap:1.2rem;align-items:center}
+.hero h2{font-size:1.55rem;font-weight:900}
+.hero p{margin:.5rem 0 0;opacity:.92}
+.hero .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
+.hero .tags span{border:1px solid rgba(255,255,255,.35);border-radius:2rem;padding:.05rem .65rem;font-size:.8rem}
+.dl{display:grid;gap:.55rem}
+.dlbtn{display:flex;align-items:center;gap:.7rem;background:var(--accent);color:#1B1300;text-decoration:none;border-radius:.8rem;padding:.65rem .9rem;font-weight:900;min-height:3.4rem}
+.dlbtn small{display:block;font-weight:500;font-size:.78rem;color:#3A2A00}
+.dlbtn.alt{background:var(--on-main);color:var(--main)}.dlbtn.alt small{color:var(--sub)}
+.dlbtn .ico{font-size:1.6rem}
+.ver{font-size:.8rem;opacity:.85}
+.ver a{color:#FFD27A}
+
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:.9rem;padding:.95rem 1.1rem;margin-top:.9rem}
+.card h3{font-size:1.15rem;color:var(--main);margin-bottom:.35rem}
+.small{font-size:.84rem;color:var(--sub)}
+.note{background:var(--note);border:1.5px solid var(--note-line);border-radius:.9rem;padding:.85rem 1.1rem;margin-top:.9rem}
+.note h3{font-size:1.05rem;margin-bottom:.3rem}
+.note dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:.3rem .9rem}
+.note dt{font-weight:900}
+.note dd{margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.grid3 .card{margin-top:0}
+.feat .big{font-size:2rem;line-height:1}
+.steps{counter-reset:s;list-style:none;padding:0;margin:.3rem 0 0;display:grid;gap:.5rem}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.6rem;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--main);color:#fff;font-weight:900}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.two>*{min-width:0}
+.fld{display:block;font-weight:700;font-size:.9rem;margin-top:.5rem}
+.fld small{display:block;font-weight:500;color:var(--sub);font-size:.76rem}
+.fld input,.fld select,.fld textarea{display:block;width:100%;min-height:2.6rem;margin-top:.15rem;border:1.5px solid var(--line);border-radius:.5rem;padding:.3rem .55rem;background:#fff;font-weight:500}
+.fld textarea{font-family:var(--mono);font-size:.9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:2.6rem;border:0;border-radius:.6rem;background:var(--main);color:#fff;font-weight:900;padding:.2rem 1rem;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.red{background:var(--bad)}
+.btn.amber{background:var(--accent);color:#1B1300}
+.btns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.out{background:#10182B;color:#E9EEF8;border-radius:.7rem;padding:.7rem .85rem;font-family:var(--mono);font-size:.82rem;white-space:pre-wrap;word-break:break-all;margin-top:.5rem;max-height:16rem;overflow:auto}
+.pcs{display:grid;gap:.4rem;margin-top:.5rem}
+.pc{display:flex;align-items:center;gap:.5rem;border:1.5px solid var(--line);border-radius:.6rem;padding:.35rem .5rem;background:#FAFBFD}
+.pc b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:.72rem;background:var(--note);border:1px solid var(--note-line);border-radius:1rem;padding:0 .5rem;font-weight:700;color:#7A5A00}
+.status{margin-top:.4rem;font-weight:700}
+.scroll{overflow-x:auto}
+table.cap{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:.5rem}
+table.cap th,table.cap td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;white-space:nowrap}
+table.cap thead th{background:var(--main);color:#fff}
+.status.bad{color:var(--bad)}.status.ok{color:var(--ok)}
+details.faq{border-top:1px solid var(--line);padding:.45rem 0}
+details.faq summary{cursor:pointer;font-weight:700}
+
+#modal{position:fixed;inset:0;background:rgba(20,20,30,.55);z-index:80;display:none;align-items:center;justify-content:center;padding:1rem}
+#modal.show{display:flex}
+#modalBox{background:var(--bg);width:100%;max-width:36rem;max-height:calc(100dvh - 2rem);overflow:auto;border-radius:1rem;padding:1rem 1.1rem}
+#modalBox h2{font-size:1.3rem;color:var(--main);margin-bottom:.4rem}
+#modalBox ul{padding-left:1.2em;margin:.3rem 0}
+#modalBox li{margin:.25rem 0}
+/* ⚙ 常用設定：收合式區塊 */
+.set-sec{background:#fff;border:1.5px solid var(--line);border-radius:.6rem;margin-bottom:.45rem}
+.set-sec>summary{list-style:none;cursor:pointer;display:flex;gap:.5rem;align-items:center;padding:.55rem .75rem;font-weight:700;min-height:2.9rem}
+.set-sec>summary::-webkit-details-marker{display:none}
+.set-sec>summary::after{content:'▸';transition:transform .2s}
+.set-sec[open]>summary::after{transform:rotate(90deg)}
+.set-sec .sst{flex:1 1 0}
+.set-sec .ssv{font-weight:500;font-size:.78rem;color:var(--sub);text-align:right}
+.set-body{padding:0 .75rem .75rem}
+.vstack{display:grid;gap:.45rem;margin-top:.5rem}
+.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.55rem 1rem;border-radius:.7rem;z-index:90;font-weight:700;max-width:calc(100vw - 2rem)}
+.foot{text-align:center;font-size:.82rem;color:var(--sub);margin-top:2rem}
+.foot a{margin:0 .3rem}
+
+@media (max-width:760px){.hero,.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+@media (max-width:600px){.bar h1{font-size:1.35rem}.note dl{grid-template-columns:1fr}.note dd{margin-bottom:.3rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#marqueeTrack{animation-duration:90s!important}}
+</style>
+</head>
+<body>
+<div id="marqueeBar"><div id="marqueeTrack"></div></div>
+<div id="app">
+  <div class="bar">
+    <h1><img src="icons/icon-192.png" alt="">教室廣播監看</h1>
+    <a class="ibtn" href="manual.html">📖 手冊</a>
+    <button class="ibtn" data-act="settings" aria-label="常用設定">⚙ 設定</button>
+  </div>
+  <p class="warn-line">免費開源軟體，只能用在你有權管理、且已告知使用者的電腦上。<button data-act="warn">⚠ 使用警語</button></p>
+
+  <section class="hero">
+    <div>
+      <h2>一間教室、幾台電腦，<br>老師看得到、也播得出去</h2>
+      <p>同一個區域網路裡，老師一鍵把自己的畫面全螢幕送到每台學生電腦，也能同時看到每台學生正在做什麼。</p>
+      <div class="tags"><span>1～40 台</span><span>Windows 免安裝</span><span>免伺服器</span><span>免註冊</span><span>資料不出教室</span><span>MIT 開源</span></div>
+    </div>
+    <div class="dl">
+      <a class="dlbtn" id="dlTeacher" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomTeacher.exe"><span class="ico">🧑‍🏫</span><span>下載教師端<small>ClassroomTeacher.exe｜老師那台</small></span></a>
+      <a class="dlbtn" id="dlStudent" href="https://github.com/M255525/classroom-broadcast-monitor/releases/latest/download/ClassroomStudent.exe"><span class="ico">💻</span><span>下載學生端<small>ClassroomStudent.exe｜每台學生電腦</small></span></a>
+      <a class="dlbtn alt" href="https://github.com/M255525/classroom-broadcast-monitor"><span class="ico">🐍</span><span>Python 原始碼<small>GitHub｜想自己修改的人</small></span></a>
+      <div class="ver" id="verLine">最新版本：查詢中…</div>
+    </div>
+  </section>
+
+  <div class="note">
+    <h3>💡 白話說明</h3>
+    <dl>
+      <dt>區域網路（LAN）</dt><dd>接在同一台路由器或交換器底下的電腦，就像住在同一棟大樓的鄰居，彼此可以直接傳東西，不用經過外面的網路。</dd>
+      <dt>廣播</dt><dd>老師的畫面「投影」到每台學生電腦上，像把投影機的畫面直接送到每個人桌上。</dd>
+      <dt>監看</dt><dd>老師的螢幕排出每台學生電腦的小畫面，像大樓管理室的監視器牆。</dd>
+      <dt>防火牆</dt><dd>Windows 內建的門禁，第一次開啟時會問「要不要讓這個程式跟其他電腦連線」，要按允許才能用。</dd>
+      <dt>連接埠（Port）</dt><dd>同一台電腦上不同程式用的「門牌號碼」。本軟體用 50000 和 50001 號。</dd>
+    </dl>
+  </div>
+
+  <div class="grid3" style="margin-top:.9rem">
+    <div class="card feat"><div class="big">👀</div><h3>監看</h3><p class="small">教師端排出所有學生電腦的畫面，約每秒更新一次；點一下可放大看單一台。</p></div>
+    <div class="card feat"><div class="big">📡</div><h3>廣播</h3><p class="small">按「開始廣播」，老師的畫面全螢幕出現在每台學生電腦；畫面上方有紅色按鈕可隨時停止。</p></div>
+    <div class="card feat"><div class="big">✉️</div><h3>訊息</h3><p class="small">輸入一段文字，例如「請存檔，5 分鐘後換下一題」，馬上跳到所有學生螢幕上。</p></div>
+  </div>
+
+  <div class="card" id="size">
+    <h3>適合幾台電腦？</h3>
+    <p class="small">教師端會依連線台數自動調整：人越多，監看畫面越小、更新越慢，廣播也改用省頻寬畫質，讓 40 台的電腦教室也跑得動。</p>
+    <div class="scroll"><table class="cap">
+      <thead><tr><th>學生台數</th><th>監看更新</th><th>廣播（自動畫質）</th><th>建議網路</th></tr></thead>
+      <tbody>
+        <tr><td>1～10 台</td><td>每 1 秒</td><td>標準，每秒 6 張</td><td>Wi-Fi 可，有線更順</td></tr>
+        <tr><td>11～20 台</td><td>每 1.5 秒</td><td>折衷，每秒 5 張</td><td>有線網路</td></tr>
+        <tr><td>21～40 台</td><td>每 2 秒</td><td>省頻寬，每秒 4 張</td><td>有線千兆網路（1 Gbps）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">💡 <b>千兆網路</b>：網路線與交換器每秒可傳 1000 Mbps（Mbps＝每秒傳多少百萬位元，可以想成水管粗細）。現在多數電腦教室都是。40 台廣播時老師電腦每秒要送出約 100～200 Mbps，Wi-Fi 撐不住，請用有線。老師點開放大看的那一台，會自動暫時變清楚、變快。</p>
+  </div>
+
+  <div class="card">
+    <h3>三步驟開始</h3>
+    <ol class="steps">
+      <li><span><b>下載</b>：老師那台下載教師端，其他電腦下載學生端（放桌面即可，不用安裝）。</span></li>
+      <li><span><b>先開教師端</b>：Windows 防火牆詢問時勾「私人網路」按允許；若出現「Windows 已保護您的電腦」，按「其他資訊 → 仍要執行」。</span></li>
+      <li><span><b>再開學生端</b>：<b>不用輸入 IP</b>，會自動找到教師端，右下角顯示「● 已連線教師端」就完成了。</span></li>
+    </ol>
+  </div>
+
+  <div class="card" id="gen">
+    <h3>🛠 學生端啟動檔產生器</h3>
+    <p class="small"><b>大多數情況用不到。</b>學生端會依序自動找教師端：① 等教師端的廣播 → ② 試上次連過的教師端 → ③ 掃描同網段每個位址（約 2～3 秒）。只有教師端和學生端不在同一個網段（例如跨大樓、不同 VLAN）時，才需要在這裡填 IP 做啟動檔，順便替每台取好認的名稱。</p>
+    <p class="small">為什麼這個網頁不能自己抓老師的 IP？瀏覽器為了保護隱私，不讓網頁讀取電腦的內部網路位址。老師的 IP 顯示在教師端視窗上方，按「📋 複製 IP」再貼過來即可。設定只存在這台瀏覽器。</p>
+    <div class="two">
+      <div>
+        <label class="fld">教師端 IP<small>教師端視窗上方「本機 IP」旁按「📋 複製 IP」，貼到這裡</small><input id="gIp" data-g="ip" placeholder="例如 192.168.1.10" inputmode="decimal"></label>
+        <label class="fld">學生電腦名稱（一行一台）<small>會顯示在老師的監看畫面上；留空就用電腦名稱</small><textarea id="gNames" data-g="names" rows="4" placeholder="第1排-左&#10;第1排-右"></textarea></label>
+        <label class="fld">執行方式<select data-g="mode" id="gMode"><option value="exe">下載的 exe（一般使用者）</option><option value="py">Python 原始碼</option></select></label>
+        <div class="btns"><button class="btn alt" data-act="example">套用範例</button><button class="btn alt" data-act="clearGen">清空</button></div>
+        <p class="status" id="gStatus"></p>
+      </div>
+      <div>
+        <div class="small"><b>產生的啟動檔</b>（按一下下載）</div>
+        <div class="pcs" id="gList"></div>
+        <div class="btns"><button class="btn amber" data-act="copyMd">📋 複製教室設定（Markdown）</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>常見問題</h3>
+    <details class="faq"><summary>需要輸入老師電腦的 IP 嗎？</summary><p class="small">通常不用。學生端會自動等廣播、試上次的教師端、再掃描同網段，第一次連上後也會記住。</p></details>
+    <details class="faq"><summary>學生端一直顯示「找不到教師端」？</summary><p class="small">最常見是教師端電腦的防火牆沒允許（掃描也需要教師端允許連線）。到教師端電腦確認防火牆的「私人網路」已打勾；若兩邊不在同一個網段，再用上面的產生器指定 IP。</p></details>
+    <details class="faq"><summary>超過 40 台可以用嗎？</summary><p class="small">程式沒有限制台數，但老師電腦和網路會越來越吃力。超過 40 台請把廣播畫質設為「省頻寬」、格子設為「小」，並確認是有線千兆網路；也可以分成兩位老師各開一個教師端。</p></details>
+    <details class="faq"><summary>可以用在不同教室、或透過網際網路連線嗎？</summary><p class="small">不行。本軟體只設計給同一個區域網路使用，畫面沒有加密，也不建議開放到網際網路。</p></details>
+    <details class="faq"><summary>學生會知道自己被監看嗎？</summary><p class="small">會。學生端右下角一直顯示「畫面分享中」，第一次開啟也會跳出警語。請上課前先口頭告知學員。</p></details>
+    <details class="faq"><summary>Mac 或手機能用嗎？</summary><p class="small">目前只提供 Windows exe。Mac 可以用 Python 原始碼執行（需要另外允許螢幕錄製權限），手機不支援。</p></details>
+    <p class="small" style="margin-top:.5rem">更多說明請看 <a href="manual.html">📖 操作手冊</a>。</p>
+  </div>
+
+  <p class="foot">© 2026 Mark Tsai（蔡豐全）・MIT 授權<br><a href="manual.html">操作手冊</a>・<a href="#" data-act="warn">使用警語</a>・<a href="https://github.com/M255525/classroom-broadcast-monitor">GitHub</a>・<a href="manual.html#creator">創作者</a></p>
+</div>
+<div id="modal"><div id="modalBox" role="dialog" aria-modal="true"></div></div>
+<script src="app.js"></script>
+</body>
+</html>

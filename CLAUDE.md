@@ -1,0 +1,43 @@
+# classroom-broadcast-monitor — 教室廣播監看
+
+區域網路教室用的 Windows 桌面軟體（Python＋tkinter）：教師端監看所有學生畫面、全螢幕廣播自己的畫面、傳文字訊息。repo 同時是 GitHub Pages 下載頁（2026-12-16 建立）。
+
+## 結構
+- `app/`：桌面程式。`common.py`（`APP_NAME`、`VERSION`、協定、截圖 `grab_jpeg`）、`ui_common.py`（關於、警語、設定檔 `%APPDATA%\ClassroomBroadcastMonitor\settings.json` 的 `warnSeen_teacher/student`）、`teacher.py`、`student.py`、`icon.ico`。
+- 網站：`index.html`（CSS）＋`app.js`＋`manual.html`（改 `tools/manual_body.html` 後跑 `python tools/build_manual.py`，創作者區塊快取在 `tools/creator_block.html`）＋PWA（`manifest.json`、`service-worker.js`、`icons/`，`tools/make_icons.py` 自繪，同時產生 `app/icon.ico`）。
+- `.github/workflows/pages.yml`：push master 部署網站（`upload-pages-artifact@v4`）。`build-exe.yml`：推 `v*` 標籤 → windows-latest 用 PyInstaller 打包 `ClassroomTeacher.exe`、`ClassroomStudent.exe` 並建立 Release；也可手動 Run workflow 只打包。
+
+## 協定（`common.py`）
+- UDP 50001：教師端每 2 秒廣播 `BEACON`；學生端聽到就拿到 IP。TCP 50000：主連線，訊息格式 `!BI`（1 byte 種類＋4 byte 長度）＋內容。
+- 種類：HELLO（名稱 JSON）、THUMB（學生畫面 JPEG）、BCAST_START／FRAME／STOP、MSG（UTF-8 文字）、CONFIG（教師 → 學生 `{interval,width,quality}`，學生端夾在 0.3～10 秒、240～1920px、品質 20～90）。
+
+## 20～40 台（v1.1.0）
+- `common.thumb_profile(n)`：≤10 台 1 秒／1024px、≤20 台 1.5 秒／800px、其餘 2 秒／640px；放大檢視的那台用 `FOCUS_PROFILE`（0.5 秒／1280px）。`TeacherServer.apply_profiles()` 只在設定變了才送 CONFIG。
+- 廣播 `BCAST_PRESETS`（清晰／標準／省頻寬）＋`auto_bcast(n)`（≤10 標準、≤20 折衷 1440/55/5、其餘省頻寬 1280/50/4）。教師端「廣播畫質」下拉切換，狀態列顯示即時 Mbps。
+- 監看牆：Canvas＋捲軸；格子「自動」依台數（`auto_tile_width`）再撐滿寬度（取 20 倍數避免拖拉時一直重排），或手動大／中／小；依名稱自然排序；只有 `seq` 變了才解碼（`Image.draft` 低解析度解碼）。
+## 自動找教師端（v1.2.0）
+- 學生端 `find_teacher()`：`listen_beacon(4)` → 設定檔 `lastTeacher`（連上就存）用 `probe()` → `scan_subnets(local_ips())`（每個 /24 的 1～254，本機排第一，64 執行緒、每個 0.6 秒）。`--teacher` 直接指定。
+- 教師端收到第一則訊息才決定：`T_PROBE` → 回 `T_PROBE+BEACON` 並關閉（不出現在監看牆）；`T_HELLO` → `_register()`；其他 → 關閉。
+- `local_ips()` 用 10.255.255.255 選網卡＋`gethostbyname_ex`，排除 127.／169.254.；沒網路（教室常見）時不再依賴 8.8.8.8。教師端上方顯示 IP＋「📋 複製 IP」。
+- 網頁讀不到區網 IP（瀏覽器隱私限制），產生器只在不同網段時需要。
+
+- `STALE_SEC` 6 秒標無回應；socket `settimeout(DROP_SEC=30)` 讓斷電的學生自動移除。
+- 教師端每位學生一條送出執行緒：控制訊息先送、畫面只留最新一張。學生端**只在收到 START 後才顯示 FRAME**，避免 STOP 之後殘留的畫面又把全螢幕打開。
+
+## 原則
+- 學生端右下角「畫面分享中」與首次警語是刻意的透明設計，不可做隱藏模式。
+- 改版：改 `common.py` 的 `VERSION` → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。網站有改要把 `service-worker.js` 的 `CACHE_NAME` 尾數 +1。
+
+## 網站（`app.js`）
+- localStorage 前綴 `cbm.`：`gen`（產生器 `{ip, names, mode}`）、`fold`、`fsize`、`warnSeen`、`marquee`、`ver`（最新 Release 快取）。
+- 下載按鈕指 `releases/latest/download/<exe>`；版本列查 GitHub API `releases/latest`（404＝尚未發布）。
+- 啟動檔產生器：IP 驗證 IPv4；名稱只留 `\p{L}\p{N} _.-`（避免 .bat 被破壞）、去重、最多 60；.bat 用 CRLF、`chcp 65001`。範例 IP 192.168.1.10 為虛構。
+- 備份 JSON `{app:'classroom-broadcast-monitor', gen}`。測試掛鉤 `window._tool`。visitor-badge `m255525.classroombroadcastmonitor`（手冊 `.manual`）。
+- 標準配備：跑馬燈（每秒 150px、最短 6 秒）、⚙ 常用設定（資料／顯示／關於本工具）、首訪警語、手冊創作者、PWA、訪客數。
+
+## 測試
+- `python tools/test_protocol.py`：無畫面環境下用假截圖跑教師端伺服器與協定。
+- `python tools/test_discovery.py`：本機 IP、網段清單、探詢、掃描、探詢不登記、沒打招呼的連線不登記（10 項）。
+- `python tools/test_load.py 40`：40 台模擬學生（`tools/fake_students.py` 畫假桌面）：人數規則、全連上、CONFIG、放大檢視、廣播張數與流量、訊息、半數離線、斷電逾時（17 項）。
+- `python tools/gui_demo.py 40 [截圖資料夾]`：開真的教師端視窗接 40 台模擬學生並截圖（Linux 用 Xvfb＋有 tkinter 的 python3.12）。
+- `python tools/e2e_site.py`：Playwright 測下載頁標準配備與產生器。

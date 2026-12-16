@@ -1,0 +1,16 @@
+{
+  "name": "教室廣播監看",
+  "short_name": "教室廣播監看",
+  "description": "同一個區域網路裡，老師一鍵把畫面廣播給學生，也能同時監看每台學生電腦。Windows 免安裝、開源免費。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF1F6",
+  "theme_color": "#1B2A4A",
+  "lang": "zh-TW",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
