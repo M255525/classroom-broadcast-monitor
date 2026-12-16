@@ -30,7 +30,7 @@ types_ = [t for t, _ in seen if t != common.T_CONFIG]
 check(any(t == common.T_CONFIG for t, _ in seen), '收到人數設定')
 check(types_[0] == common.T_BCAST_START, '先收到開始廣播')
 check(common.T_BCAST_FRAME in types_, '收到廣播畫面')
-check(any(t == common.T_MSG and p.decode() == '請存檔' for t, p in seen), '收到中文訊息')
+check(any(t == common.T_MSG and common.unpack_msg(p) == ('請存檔', False) for t, p in seen), '收到中文訊息')
 check(common.T_BCAST_STOP in types_, '收到停止廣播')
 s.close(); time.sleep(.5)
 check(not srv.client_list(), '斷線後移除學生')

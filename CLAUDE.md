@@ -28,8 +28,12 @@
 - `ui_common.MarqueeBar`：和網頁同一個 GAS 公告（POST `{serial:''}` → `marquee[]`），每 20 分鐘更新，每秒 90px、滑鼠移入暫停、不可關；`[文字](網址)` 只顯示文字、點擊開第一個連結。公告快取在設定檔 `marquee`（教室沒網路時用），沒公告就不顯示。背景執行緒只寫 `_pending`，由主執行緒 `_tick` 套用（Tk 不能跨執行緒）。測試 `tools/test_marquee.py`（8 項，需 Xvfb）。
 
 ## 下課自動關閉（v1.2.3）
-- 教師端關閉視窗（`on_close`）→ `TeacherServer.shutdown()` 對每台送 `T_SHUTDOWN=9`（清掉待送畫面、最多等 1.5 秒送完）→ 學生端顯示「教師端已結束」，`SHUTDOWN_DELAY`=3 秒後 `root.destroy()`。
-- 只有收到 `T_SHUTDOWN` 才關；網路斷線、教師端當機（沒有通知）時學生端照舊自動重連，避免網路瞬斷全班被關。測試 `tools/test_shutdown.py`（開真的 student.py，7 項）。
+- 教師端關閉視窗（`on_close`）→ `TeacherServer.shutdown()`（設 `closing`，之後拒收新連線）對每台送 `T_SHUTDOWN=9`（清掉待送畫面、最多等 1.5 秒送完）→ 學生端 `close_at` 倒數 `SHUTDOWN_DELAY`（**預設 300 秒＝5 分鐘**，2026-12-16 使用者要求；環境變數 `CBM_CLOSE_DELAY` 可改，測試用）後 `root.destroy()`，狀態列顯示 m:ss。倒數期間照常找教師端，**收到教師端第一則回應**才算連上並取消倒數（只連上 TCP 不算，否則正在關閉的教師端也會取消倒數）。
+- 只有收到 `T_SHUTDOWN` 才倒數；網路斷線、教師端當機時學生端只重連，不倒數。測試 `tools/test_shutdown.py`（開真的 student.py，11 項）。
+
+## 訊息與網址（v1.2.4）
+- `T_MSG` 內容改 JSON `{text, open}`（`pack_msg`／`unpack_msg`，相容舊版純文字）。`find_urls`／`url_spans`：http(s) 與 `www.`（補 https），去掉中英文結尾標點、去重、最多 5 個。
+- 教師端傳送視窗：多行輸入、偵測網址數、「在學生電腦自動開啟網址」勾選（記在設定檔 `autoOpenUrls`）。學生端訊息框：網址藍色可點，每個網址有「開啟」「複製」按鈕；`open` 時自動 `webbrowser.open` 最多 3 個。測試 `tools/test_message.py`（17 項）。
 
 ## 原則
 - 學生端右下角「畫面分享中」與首次警語是刻意的透明設計，不可做隱藏模式。
@@ -48,5 +52,6 @@
 - `python tools/test_load.py 40`：40 台模擬學生（`tools/fake_students.py` 畫假桌面）：人數規則、全連上、CONFIG、放大檢視、廣播張數與流量、訊息、半數離線、斷電逾時（17 項）。
 - `python tools/gui_demo.py 40 [截圖資料夾]`：開真的教師端視窗接 40 台模擬學生並截圖（Linux 用 Xvfb＋有 tkinter 的 python3.12）。
 - `python tools/test_shutdown.py`：老師關閉 → 學生端自動關閉；斷線 → 不關且重連（Xvfb＋python3.12）。
+- `python tools/test_message.py`：訊息與網址（Xvfb＋python3.12）。
 - `python tools/test_marquee.py`：教師端跑馬燈（Xvfb＋python3.12）。
 - `python tools/e2e_site.py`：Playwright 測下載頁標準配備與產生器。

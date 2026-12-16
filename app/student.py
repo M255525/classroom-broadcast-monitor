@@ -8,12 +8,14 @@
 """
 import argparse
 import io
+import os
 import json
 import queue
 import socket
 import threading
 import time
 import tkinter as tk
+import webbrowser
 
 import mss
 from PIL import Image, ImageTk
@@ -21,13 +23,14 @@ from PIL import Image, ImageTk
 import ui_common
 from common import (VERSION, BEACON, TCP_PORT, UDP_PORT, T_BCAST_FRAME, T_BCAST_START,
                     T_BCAST_STOP, T_CONFIG, T_HELLO, T_MSG, T_SHUTDOWN, T_THUMB, enable_dpi_awareness,
-                    grab_jpeg, listen_beacon, local_ips, probe, recv_msg,
+                    grab_jpeg, listen_beacon, local_ips, probe, recv_msg, unpack_msg, url_spans,
                     scan_subnets, send_msg)
 
 # 傳給老師的畫面：預設值，連上後由教師端依人數自動調整（T_CONFIG）
 DEFAULT_THUMB = {"interval": 1.0, "width": 1024, "quality": 50}
 ALLOW_ESC = True       # 廣播時學生可否按 Esc 暫時關閉全螢幕
-SHUTDOWN_DELAY = 3     # 老師關閉教師端後，學生端幾秒後跟著關閉（網路斷線不會關，會自動重連）
+# 老師關閉教師端後，學生端倒數幾秒後自動關閉（預設 5 分鐘；期間老師重新開啟就取消）。網路斷線不會倒數，只會重連。
+SHUTDOWN_DELAY = int(os.environ.get("CBM_CLOSE_DELAY", "300"))
 
 
 class StudentApp:
@@ -41,6 +44,7 @@ class StudentApp:
         self.broadcasting = False
         self.thumb_cfg = dict(DEFAULT_THUMB)
         self.cfg_changed = threading.Event()
+        self.close_at = None          # 老師關閉教師端後的自動關閉時間
         self.sw, self.sh = root.winfo_screenwidth(), root.winfo_screenheight()
 
         # 右下角小狀態窗：讓使用者清楚知道畫面正被分享
@@ -110,14 +114,18 @@ class StudentApp:
                 sock.settimeout(None)
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                 send_msg(sock, T_HELLO, json.dumps({"name": self.name}).encode("utf-8"))
-                self.ui_q.put(("status", f"● 已連線教師端 {ip}｜畫面分享中", "#1b5e20"))
-                cfg = ui_common.load_cfg()
-                if cfg.get("lastTeacher") != ip:      # 記住，下次直接連
-                    cfg["lastTeacher"] = ip
-                    ui_common.save_cfg(cfg)
                 threading.Thread(target=self.thumb_loop, args=(sock, stop), daemon=True).start()
+                answered = False
                 while True:
                     mtype, payload = recv_msg(sock)
+                    if not answered:                  # 教師端真的回應了（不是正在關閉的教師端）才算連上
+                        answered = True
+                        self.ui_q.put(("status", f"● 已連線教師端 {ip}｜畫面分享中", "#1b5e20"))
+                        self.ui_q.put(("cancel_shutdown",))       # 老師重新開啟教師端：取消倒數
+                        cfg = ui_common.load_cfg()
+                        if cfg.get("lastTeacher") != ip:      # 記住，下次直接連
+                            cfg["lastTeacher"] = ip
+                            ui_common.save_cfg(cfg)
                     if mtype == T_BCAST_START:
                         self.ui_q.put(("bcast", True))
                     elif mtype == T_BCAST_STOP:
@@ -127,12 +135,10 @@ class StudentApp:
                     elif mtype == T_CONFIG:
                         self._apply_config(payload)
                     elif mtype == T_MSG:
-                        self.ui_q.put(("msg", payload.decode("utf-8", "replace")))
-                    elif mtype == T_SHUTDOWN:      # 老師關閉教師端＝下課：停止分享並關閉學生端
-                        stop.set()
-                        sock.close()
+                        self.ui_q.put(("msg",) + unpack_msg(payload))
+                    elif mtype == T_SHUTDOWN:      # 老師關閉教師端：開始倒數，期間繼續找教師端
                         self.ui_q.put(("shutdown",))
-                        return
+                        break
             except (OSError, ConnectionError):
                 pass
             stop.set()
@@ -185,11 +191,20 @@ class StudentApp:
             elif item[0] == "bcast":
                 self.set_broadcast(item[1])
             elif item[0] == "msg":
-                self.show_message(item[1])
+                self.show_message(item[1], item[2])
             elif item[0] == "shutdown":
                 self.set_broadcast(False)
-                self.status.config(text=f"■ 教師端已結束，學生端 {SHUTDOWN_DELAY} 秒後關閉", bg="#455a64")
-                self.root.after(SHUTDOWN_DELAY * 1000, self.root.destroy)
+                self.close_at = time.time() + SHUTDOWN_DELAY
+            elif item[0] == "cancel_shutdown":
+                self.close_at = None
+        if self.close_at is not None:              # 倒數顯示（蓋過「重新連線中」）
+            left = self.close_at - time.time()
+            if left <= 0:
+                self.root.destroy()
+                return
+            m, sec = divmod(int(left + 0.999), 60)
+            self.status.config(text=f"■ 教師端已關閉，學生端 {m}:{sec:02d} 後自動關閉（老師重新開啟會繼續連線）",
+                               bg="#455a64")
         if self.broadcasting:
             with self.frame_lock:
                 img, self.latest_frame = self.latest_frame, None
@@ -211,18 +226,56 @@ class StudentApp:
             self.blabel.config(image="")
             self.blabel.image = None
 
-    def show_message(self, text):
+    def show_message(self, text, auto_open=False):
+        """老師的訊息：網址可以點、也有「開啟／複製」按鈕；老師勾選時自動用瀏覽器開啟"""
+        spans = url_spans(text)
+        urls = []
+        for _, _, u in spans:
+            if u not in urls:
+                urls.append(u)
         top = tk.Toplevel(self.root)
         top.title("老師的訊息")
         top.attributes("-topmost", True)
-        tk.Label(top, text=text, font=("Microsoft JhengHei", 16), padx=30, pady=20,
-                 wraplength=600).pack()
-        tk.Button(top, text="知道了", width=10, command=top.destroy).pack(pady=(0, 15))
+        lines = sum(len(line) // 36 + 1 for line in text.splitlines()) or 1
+        box = tk.Text(top, width=40, height=min(12, lines), font=("Microsoft JhengHei", 16),
+                      wrap="word", padx=24, pady=16, relief="flat", bg=top.cget("bg"), cursor="arrow")
+        pos = 0
+        for i, (a, b, u) in enumerate(spans):
+            box.insert("end", text[pos:a])
+            tag = f"url{i}"
+            box.insert("end", text[a:b], ("link", tag))
+            box.tag_bind(tag, "<Button-1>", lambda e, u=u: webbrowser.open(u))
+            pos = b
+        box.insert("end", text[pos:])
+        box.tag_config("link", foreground="#1565c0", underline=True)
+        box.tag_bind("link", "<Enter>", lambda e: box.config(cursor="hand2"))
+        box.tag_bind("link", "<Leave>", lambda e: box.config(cursor="arrow"))
+        box.config(state="disabled")
+        box.pack()
+        for u in urls:
+            row = tk.Frame(top)
+            row.pack(fill="x", padx=24, pady=2)
+            short = u if len(u) <= 48 else u[:45] + "…"
+            tk.Label(row, text=short, fg="#555", anchor="w", font=("Microsoft JhengHei", 9)).pack(
+                side="left", fill="x", expand=True)
+            tk.Button(row, text="📋 複製", command=lambda u=u: self._copy(u, top)).pack(side="right", padx=2)
+            tk.Button(row, text="🌐 開啟", command=lambda u=u: webbrowser.open(u)).pack(side="right", padx=2)
+        if auto_open and urls:
+            for u in urls[:3]:            # 最多自動開 3 個，避免一次跳太多分頁
+                webbrowser.open(u)
+            tk.Label(top, text="已用瀏覽器自動開啟網址", fg="#2e7d32",
+                     font=("Microsoft JhengHei", 9)).pack(pady=(4, 0))
+        tk.Button(top, text="知道了", width=10, command=top.destroy).pack(pady=(10, 15))
         top.update_idletasks()
         x = (self.sw - top.winfo_width()) // 2
         y = (self.sh - top.winfo_height()) // 3
         top.geometry(f"+{x}+{y}")
+        self.last_msg = (top, box, urls)          # 測試用
 
+    def _copy(self, u, top):
+        self.root.clipboard_clear()
+        self.root.clipboard_append(u)
+        top.title("老師的訊息（已複製網址）")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

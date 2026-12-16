@@ -8,7 +8,7 @@ import threading
 import time
 import tkinter as tk
 import webbrowser
-from tkinter import simpledialog, ttk
+from tkinter import ttk
 
 import mss
 from PIL import Image, ImageTk
@@ -18,7 +18,7 @@ from common import (APP_NAME, VERSION, BEACON, TCP_PORT, UDP_PORT, BCAST_PRESETS
                     FOCUS_PROFILE, T_BCAST_FRAME, T_BCAST_START, T_BCAST_STOP,
                     T_CONFIG, T_HELLO, T_MSG, T_PROBE, T_SHUTDOWN, T_THUMB, auto_bcast,
                     enable_dpi_awareness, grab_jpeg, local_ip, local_ips, recv_msg,
-                    send_msg, thumb_profile)
+                    find_urls, pack_msg, send_msg, thumb_profile)
 
 TILE_SIZES = {"大": 420, "中": 300, "小": 200}
 STALE_SEC = 6          # 超過幾秒沒新畫面就標「無回應」
@@ -102,6 +102,7 @@ class TeacherServer:
         self.bcast_mode = "自動"
         self.focus = set()          # 老師正在放大看的學生
         self.bytes_out = 0          # 廣播送出的位元組（算即時流量用）
+        self.closing = False
 
     def start(self):
         for fn in (self._accept_loop, self._beacon_loop, self._broadcast_loop):
@@ -136,6 +137,9 @@ class TeacherServer:
         srv.listen(128)
         while True:
             sock, addr = srv.accept()
+            if self.closing:              # 正在關閉：不再接受新連線
+                sock.close()
+                continue
             sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
             sock.settimeout(DROP_SEC)   # 學生電腦直接斷電時，最多等這麼久就移除
@@ -213,7 +217,8 @@ class TeacherServer:
             c.push_ctrl(T_BCAST_START if on else T_BCAST_STOP)
 
     def shutdown(self, wait=1.5):
-        """老師關閉教師端：通知每台學生端跟著關閉，最多等 wait 秒讓通知送出"""
+        """老師關閉教師端：通知每台學生端開始 5 分鐘倒數，最多等 wait 秒讓通知送出"""
+        self.closing = True
         clients = self.client_list()
         for c in clients:
             c._frame = None                 # 不再送廣播畫面，讓通知先到
@@ -224,9 +229,10 @@ class TeacherServer:
         time.sleep(0.2)
         return len(clients)
 
-    def send_text(self, text):
+    def send_text(self, text, open_urls=False):
+        payload = pack_msg(text, open_urls)
         for c in self.client_list():
-            c.push_ctrl(T_MSG, text.encode("utf-8"))
+            c.push_ctrl(T_MSG, payload)
 
 
 class TeacherApp:
@@ -301,7 +307,7 @@ class TeacherApp:
         self.refresh()
 
     def on_close(self):
-        """關閉教師端＝下課：學生端會收到通知並自動關閉"""
+        """關閉教師端＝下課：學生端收到通知，5 分鐘後自動關閉（期間重新開啟教師端就取消）"""
         self.status.config(text="正在通知學生端關閉…")
         self.root.update_idletasks()
         self.server.shutdown()
@@ -343,9 +349,49 @@ class TeacherApp:
         self.float_bar = fb
 
     def ask_message(self):
-        text = simpledialog.askstring("傳送訊息", "要顯示在所有學生電腦上的訊息：", parent=self.root)
-        if text:
-            self.server.send_text(text)
+        """傳訊息給所有學生；訊息裡的網址在學生端可以點開，也可以勾選自動開啟"""
+        top = tk.Toplevel(self.root)
+        top.title("傳送訊息")
+        top.transient(self.root)
+        top.resizable(False, False)
+        font = ("Microsoft JhengHei", 11)
+        tk.Label(top, text="要顯示在所有學生電腦上的訊息（可以貼網址）：", font=font, anchor="w").pack(
+            fill="x", padx=14, pady=(12, 4))
+        box = tk.Text(top, width=56, height=5, font=font, wrap="word")
+        box.pack(padx=14)
+        info = tk.Label(top, text="", fg="#1B2A4A", font=("Microsoft JhengHei", 9), anchor="w")
+        info.pack(fill="x", padx=14, pady=(4, 0))
+        cfg = ui_common.load_cfg()
+        auto = tk.BooleanVar(value=bool(cfg.get("autoOpenUrls", False)))
+        chk = tk.Checkbutton(top, text="在學生電腦自動開啟訊息裡的網址（用預設瀏覽器）", variable=auto, font=font)
+        chk.pack(anchor="w", padx=10, pady=4)
+
+        def update(_e=None):
+            urls = find_urls(box.get("1.0", "end"))
+            info.config(text=(f"偵測到 {len(urls)} 個網址：學生端可以點開或複製" if urls else "沒有網址：只顯示文字"))
+            chk.config(state="normal" if urls else "disabled")
+        box.bind("<KeyRelease>", update)
+        box.bind("<<Paste>>", lambda e: top.after(10, update))
+
+        def send():
+            text = box.get("1.0", "end").strip()
+            if not text:
+                return
+            open_urls = auto.get() and bool(find_urls(text))
+            c = ui_common.load_cfg()
+            c["autoOpenUrls"] = auto.get()
+            ui_common.save_cfg(c)
+            self.server.send_text(text, open_urls)
+            n = len(self.server.client_list())
+            self.status.config(text=f"已傳送訊息給 {n} 台" + ("（並自動開啟網址）" if open_urls else ""))
+            top.destroy()
+        row = tk.Frame(top)
+        row.pack(pady=(6, 12))
+        tk.Button(row, text="傳送", width=10, command=send, bg="#2e7d32", fg="white").pack(side="left", padx=4)
+        tk.Button(row, text="取消", width=10, command=top.destroy).pack(side="left", padx=4)
+        update()
+        box.focus_set()
+        self.msg_dialog = (top, box, auto, send)      # 測試用
 
     # ---------- 監看牆 ----------
     def tile_width(self, n):

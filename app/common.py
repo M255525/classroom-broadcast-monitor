@@ -1,5 +1,7 @@
 """共用設定與網路協定（教師端、學生端都會用到）"""
 import io
+import json
+import re
 import socket
 import struct
 import sys
@@ -8,7 +10,7 @@ import time
 from PIL import Image
 
 APP_NAME = "教室廣播監看"
-VERSION = "1.2.3"          # 改版時記得同步改 index.html 的版本說明
+VERSION = "1.2.4"          # 改版時記得同步改 index.html 的版本說明
 
 TCP_PORT = 50000          # 主要連線用
 UDP_PORT = 50001          # 自動尋找教師端用（廣播信標）
@@ -199,3 +201,48 @@ def scan_subnets(ips, workers=64, timeout=0.6):
     finally:
         ex.shutdown(wait=False, cancel_futures=True)
     return None
+
+
+# ---------- 訊息與網址 ----------
+_URL_RE = re.compile(r"(https?://[^\s<>\"'，。、；！？）」』】]+|www\.[^\s<>\"'，。、；！？）」』】]+)", re.I)
+MAX_URLS = 5
+
+
+def find_urls(text):
+    """找出訊息裡的網址（http/https，或 www. 開頭的補成 https://），去掉結尾標點、去重，最多 5 個"""
+    out = []
+    for m in _URL_RE.finditer(text or ""):
+        u = m.group(0).rstrip(".,;:!?)]}'\"")
+        if u.lower().startswith("www."):
+            u = "https://" + u
+        if len(u) > 10 and u not in out:
+            out.append(u)
+    return out[:MAX_URLS]
+
+
+def url_spans(text):
+    """訊息裡每段網址在文字中的位置（給學生端標成可點擊的連結）"""
+    spans = []
+    for m in _URL_RE.finditer(text or ""):
+        raw = m.group(0)
+        trimmed = raw.rstrip(".,;:!?)]}'\"")
+        u = "https://" + trimmed if trimmed.lower().startswith("www.") else trimmed
+        spans.append((m.start(), m.start() + len(trimmed), u))
+    return spans
+
+
+def pack_msg(text, open_urls=False):
+    return json.dumps({"text": text, "open": bool(open_urls)}, ensure_ascii=False).encode("utf-8")
+
+
+def unpack_msg(payload):
+    """回傳 (文字, 是否自動開網址)；也相容舊版純文字訊息"""
+    s = payload.decode("utf-8", "replace")
+    if s.startswith("{"):
+        try:
+            d = json.loads(s)
+            if isinstance(d, dict) and "text" in d:
+                return str(d["text"]), bool(d.get("open"))
+        except ValueError:
+            pass
+    return s, False
