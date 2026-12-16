@@ -96,3 +96,119 @@ def show_about(root):
         ("⚠ 使用警語", lambda: show_warning(root)),
         ("關閉", None),
     ])
+
+
+# ---------- 跑馬燈（工作區共用公告，和網頁工具同一個來源；不可關、滑鼠移入暫停） ----------
+MARQUEE_URL = ("https://script.google.com/macros/s/AKfycbwKX0DNNbY8y4nf90BFTHtxgfqJcHHcZasRrgycl4QAe52_"
+               "hkjMWSkYk4xOsqU-JPCROw/exec")
+MARQUEE_SPEED = 90                 # 每秒移動幾像素（和網頁版一致）
+MARQUEE_REFRESH_MS = 20 * 60 * 1000
+_LINK_RE = None
+
+
+def parse_marquee(items):
+    """把公告轉成顯示文字；[文字](網址) 只顯示文字，網址留著給點擊用"""
+    import re
+    global _LINK_RE
+    _LINK_RE = _LINK_RE or re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+    texts, links = [], []
+    for it in items:
+        s = str(it).strip()
+        if not s:
+            continue
+        links += [m.group(2) for m in _LINK_RE.finditer(s)]
+        texts.append(_LINK_RE.sub(r"\1", s))
+    return "　★　".join(texts), links
+
+
+def fetch_marquee(timeout=8):
+    """向公告服務要最新公告；教室沒網路就回傳 None（改用上次存的）"""
+    import urllib.request
+    try:
+        req = urllib.request.Request(MARQUEE_URL, data=json.dumps({"serial": ""}).encode("utf-8"),
+                                     headers={"Content-Type": "text/plain;charset=utf-8"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        items = d.get("marquee") if isinstance(d, dict) else None
+        if isinstance(items, list) and items:
+            return [str(x) for x in items][:20]
+    except Exception:
+        pass
+    return None
+
+
+class MarqueeBar(tk.Frame):
+    """視窗最上方的公告跑馬燈：沒有公告就不顯示"""
+
+    def __init__(self, root, before=None, fetch=None):
+        super().__init__(root, bg="#1B2A4A", height=30)
+        self.root, self.before = root, before
+        self.fetch = fetch or (lambda: fetch_marquee())
+        self.canvas = tk.Canvas(self, height=30, bg="#1B2A4A", highlightthickness=0, cursor="hand2")
+        self.canvas.pack(fill="x")
+        self.text_id = None
+        self.links = []
+        self.paused = False
+        self.shown = False
+        self._last = None
+        self._pending = None
+        self.canvas.bind("<Enter>", lambda e: setattr(self, "paused", True))
+        self.canvas.bind("<Leave>", lambda e: setattr(self, "paused", False))
+        self.canvas.bind("<Button-1>", self._click)
+        cached = load_cfg().get("marquee") or []
+        if cached:
+            self.set_items(cached)
+        self._refresh()
+        self._tick()
+
+    def set_items(self, items):
+        text, links = parse_marquee(items)
+        self.links = links
+        if not text:
+            return
+        if self.text_id is None:
+            x = max(self.canvas.winfo_width(), 600)
+            self.text_id = self.canvas.create_text(x, 15, text=text, anchor="w", fill="#F8F6F0",
+                                                   font=("Microsoft JhengHei", 10, "bold"))
+        else:
+            self.canvas.itemconfig(self.text_id, text=text)
+        if not self.shown:
+            kw = {"before": self.before} if self.before else {}
+            self.pack(fill="x", side="top", **kw)
+            self.shown = True
+
+    def _refresh(self):
+        import threading
+
+        def work():                      # 背景抓公告；結果交給主執行緒的 _tick 套用（Tk 不能跨執行緒操作）
+            items = self.fetch()
+            if items:
+                self._pending = items
+        threading.Thread(target=work, daemon=True).start()
+        self.root.after(MARQUEE_REFRESH_MS, self._refresh)
+
+    def _apply(self, items):
+        cfg = load_cfg()
+        if cfg.get("marquee") != items:
+            cfg["marquee"] = items
+            save_cfg(cfg)
+        self.set_items(items)
+
+    def _tick(self):
+        import time
+        if self._pending is not None:
+            items, self._pending = self._pending, None
+            self._apply(items)
+        now = time.time()
+        dt = now - (self._last or now)
+        self._last = now
+        if self.text_id is not None and not self.paused:
+            self.canvas.move(self.text_id, -MARQUEE_SPEED * min(dt, 0.2), 0)
+            x1, _, x2, _ = self.canvas.bbox(self.text_id)
+            if x2 < 0:                                   # 整段跑完，從右邊重新進場
+                self.canvas.move(self.text_id, self.canvas.winfo_width() - x1 + 20, 0)
+        self.root.after(30, self._tick)
+
+    def _click(self, e):
+        if self.links:
+            webbrowser.open(self.links[0])

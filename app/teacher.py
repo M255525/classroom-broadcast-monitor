@@ -236,6 +236,7 @@ class TeacherApp:
 
         bar = tk.Frame(root, padx=8, pady=6)
         bar.pack(fill="x")
+        self.marquee = ui_common.MarqueeBar(root, before=bar)   # 工作區公告跑馬燈（有公告才出現）
         self.btn_bcast = tk.Button(bar, text="▶ 開始廣播我的畫面", width=18,
                                    command=self.toggle_broadcast, bg="#2e7d32", fg="white")
         self.btn_bcast.pack(side="left")

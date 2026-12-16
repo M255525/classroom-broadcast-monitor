@@ -8,7 +8,7 @@ import time
 from PIL import Image
 
 APP_NAME = "教室廣播監看"
-VERSION = "1.2.1"          # 改版時記得同步改 index.html 的版本說明
+VERSION = "1.2.2"          # 改版時記得同步改 index.html 的版本說明
 
 TCP_PORT = 50000          # 主要連線用
 UDP_PORT = 50001          # 自動尋找教師端用（廣播信標）

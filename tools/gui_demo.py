@@ -17,6 +17,7 @@ N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "_shots")
 os.makedirs(OUT, exist_ok=True)
 ui_common.first_run_warning = lambda root, role: None   # 截圖時不跳警語
+ui_common.fetch_marquee = lambda: ["📢 跑馬燈測試公告：創業島上線了！", "[連結範例](https://example.com) 第二則公告"]
 
 srv = teacher.TeacherServer()
 srv.start()
