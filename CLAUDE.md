@@ -52,6 +52,7 @@
 - 啟動檔產生器：IP 驗證 IPv4；名稱只留 `\p{L}\p{N} _.-`（避免 .bat 被破壞）、去重、最多 60；.bat 用 CRLF、`chcp 65001`。範例 IP 192.168.1.10 為虛構。
 - Mac 下載區是預設收合的 `<details id="mac">`，網址帶 `#mac` 會自動展開（手冊連到 `index.html#mac`）。
 - 備份 JSON `{app:'classroom-broadcast-monitor', gen}`。測試掛鉤 `window._tool`。visitor-badge `m255525.classroombroadcastmonitor`（手冊 `.manual`）。
+- 首頁底部「關於本工具」卡片（`#about`，2026-12-16 加）直接列出創作者、操作手冊、使用警語、加入主畫面、訪客數；**首頁計數器不要 lazy、也不要只放在 ⚙ 裡**（原本只在設定收合區，一般造訪不會計數）。`feedback.js` 是意見回饋按鈕，正本在工作區 `小工具/feedback-box/`，不要直接改這份。
 - 標準配備：跑馬燈（每秒 90px、最短 10 秒；2026-12-16 使用者嫌 150px 太快）、⚙ 常用設定（資料／顯示／關於本工具）、首訪警語、手冊創作者、PWA、訪客數。
 
 ## 測試

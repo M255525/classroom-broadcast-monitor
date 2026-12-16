@@ -131,10 +131,17 @@ details.faq summary{cursor:pointer;font-weight:700}
 .set-body{padding:0 .75rem .75rem}
 .vstack{display:grid;gap:.45rem;margin-top:.5rem}
 .toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.55rem 1rem;border-radius:.7rem;z-index:90;font-weight:700;max-width:calc(100vw - 2rem)}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;align-items:center}
+.about>*{min-width:0}
+.about p{margin:.35rem 0}
+.about .kit{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.about .kit .btn{font-size:.92rem;padding:.2rem .5rem}
+.about .visits{grid-column:1/-1;margin:.1rem 0 0;text-align:center}
+.about .visits img{vertical-align:middle;min-height:20px}
 .foot{text-align:center;font-size:.82rem;color:var(--sub);margin-top:2rem}
 .foot a{margin:0 .3rem}
 
-@media (max-width:760px){.hero,.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+@media (max-width:760px){.hero,.two,.about{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
 @media (max-width:600px){.bar h1{font-size:1.35rem}.note dl{grid-template-columns:1fr}.note dd{margin-bottom:.3rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#marqueeTrack{animation-duration:90s!important}}
 </style>
@@ -257,9 +264,29 @@ details.faq summary{cursor:pointer;font-weight:700}
     <p class="small" style="margin-top:.5rem">更多說明請看 <a href="manual.html">📖 操作手冊</a>。</p>
   </div>
 
+  <section class="card" id="about">
+    <h3>關於本工具</h3>
+    <div class="about">
+      <div>
+        <p>👤 創作者：<b>Mark Tsai（蔡豐全）</b></p>
+        <p class="small">創業輔導與數位轉型領域的顧問與講師，長期協助中小企業導入數據分析與 AI 工具、申請政府補助計畫。</p>
+        <p class="small">聯絡信箱：<a href="mailto:tsaimark@gmail.com">tsaimark@gmail.com</a>・<a href="manual.html#creator">完整簡介、證照與經歷</a></p>
+      </div>
+      <div class="kit">
+        <a class="btn alt" href="manual.html">📖 操作手冊</a>
+        <button class="btn alt" data-act="warn">⚠ 使用警語</button>
+        <button class="btn alt" data-act="install" id="aboutInstall">📲 加入主畫面</button>
+        <button class="btn alt" data-act="settings">⚙ 常用設定</button>
+        <p class="small visits">訪客數 <img src="https://visitor-badge.laobi.icu/badge?page_id=m255525.classroombroadcastmonitor" alt="訪客次數" height="20"></p>
+      </div>
+    </div>
+    <p class="small">「加入主畫面」是把這個下載頁放到桌面或手機主畫面；教師端和學生端程式請用上方的下載按鈕。</p>
+  </section>
+
   <p class="foot">© 2026 Mark Tsai（蔡豐全）・MIT 授權<br><a href="manual.html">操作手冊</a>・<a href="#" data-act="warn">使用警語</a>・<a href="https://github.com/M255525/classroom-broadcast-monitor">GitHub</a>・<a href="manual.html#creator">創作者</a></p>
 </div>
 <div id="modal"><div id="modalBox" role="dialog" aria-modal="true"></div></div>
 <script src="app.js"></script>
+<script src="feedback.js" data-tool="classroom-broadcast-monitor" defer></script>
 </body>
 </html>
