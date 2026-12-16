@@ -33,7 +33,7 @@
 - 下載按鈕指 `releases/latest/download/ClassroomTeacher.zip`／`ClassroomStudent.zip`；版本列查 GitHub API `releases/latest`（404＝尚未發布）。
 - 啟動檔產生器：IP 驗證 IPv4；名稱只留 `\p{L}\p{N} _.-`（避免 .bat 被破壞）、去重、最多 60；.bat 用 CRLF、`chcp 65001`。範例 IP 192.168.1.10 為虛構。
 - 備份 JSON `{app:'classroom-broadcast-monitor', gen}`。測試掛鉤 `window._tool`。visitor-badge `m255525.classroombroadcastmonitor`（手冊 `.manual`）。
-- 標準配備：跑馬燈（每秒 150px、最短 6 秒）、⚙ 常用設定（資料／顯示／關於本工具）、首訪警語、手冊創作者、PWA、訪客數。
+- 標準配備：跑馬燈（每秒 90px、最短 10 秒；2026-12-16 使用者嫌 150px 太快）、⚙ 常用設定（資料／顯示／關於本工具）、首訪警語、手冊創作者、PWA、訪客數。
 
 ## 測試
 - `python tools/test_protocol.py`：無畫面環境下用假截圖跑教師端伺服器與協定。

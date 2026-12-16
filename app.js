@@ -161,7 +161,7 @@ function initMarquee(){
     function pass(){ items.forEach(function(it, i){ if(i > 0) fr.appendChild(document.createTextNode('　★　')); appendText(fr, String(it)); }); }
     pass(); fr.appendChild(document.createTextNode('　★　')); pass(); track.appendChild(fr);
     bar.classList.add('show'); document.body.classList.add('has-marquee');
-    track.style.animationDuration = Math.max(track.scrollWidth / 2 / 150, 6) + 's';
+    track.style.animationDuration = Math.max(track.scrollWidth / 2 / 90, 10) + 's';
   }
   function fetchM(){ fetch(URL_, {method:'POST', body:JSON.stringify({serial:''})}).then(function(r){ return r.json(); }).then(function(d){ if(d && Array.isArray(d.marquee) && d.marquee.length){ lsSet('marquee', JSON.stringify(d.marquee)); renderM(d.marquee); } }).catch(function(){}); }
   renderM(lsJson('marquee', [])); fetchM(); setInterval(fetchM, REFRESH);

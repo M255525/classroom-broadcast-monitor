@@ -25,7 +25,7 @@ try:
         pg.click('[data-act=close]')
         check(pg.is_visible('#marqueeBar.show') and '測試公告一' in pg.inner_text('#marqueeTrack'), '跑馬燈顯示')
         d = float(pg.eval_on_selector('#marqueeTrack', 'e=>parseFloat(e.style.animationDuration)'))
-        check(d >= 6, f'跑馬燈速度（{d:.1f}s，最短 6 秒）')
+        check(d >= 10, f'跑馬燈速度（{d:.1f}s，最短 10 秒）')
         check('準備中' in pg.inner_text('#verLine'), '尚未發布時顯示準備中')
         check('待輸入' in pg.inner_text('#gStatus'), '產生器空白時顯示待輸入')
         pg.fill('#gIp', '192.168.1.999'); check('格式不對' in pg.inner_text('#gStatus'), 'IP 錯誤提示')
